@@ -1,0 +1,41 @@
+{
+  "name": "cairn",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "vite build --config apps/web/vite.config.ts",
+    "start": "node --import tsx apps/api/src/server.ts",
+    "dev:api": "node --watch --import tsx apps/api/src/server.ts",
+    "dev:web": "vite --config apps/web/vite.config.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint:claims": "node scripts/grep-checks.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "circomlib": "^2.0.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.0",
+    "@scure/base": "^1.2.6",
+    "@scure/bip39": "^1.6.0",
+    "fastify": "^5.12.10",
+    "js-sha3": "^0.16.0",
+    "pg": "^8.23.1",
+    "poseidon-lite": "^0.3.0",
+    "snarkjs": "^0.8.1",
+    "viem": "^2.58.14",
+    "zod": "^4.6.7"
+  }
+}
