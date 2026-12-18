@@ -115,7 +115,7 @@ export async function withdraw(body: {
     if (spent.rowCount) throw bad("AlreadySpent", "This note was already spent.");
     if (!isKnownRoot(d.id, root)) throw bad("UnknownRoot", "The Merkle root is unknown or too old. Refresh and prove again.");
     let ok = false;
-    try { ok = await snarkjs.groth16.verify(vkey, publicSignals, body.proof); } catch { ok = false; }
+    try { ok = await snarkjs.groth16.verify(vkey, publicSignals, body.proof as snarkjs.Groth16Proof); } catch { ok = false; }
     if (!ok) throw bad("InvalidProof", "The proof did not verify.");
     const asset = assetBySymbol(d.symbol)!.address;
     const net = d.amount - fee;

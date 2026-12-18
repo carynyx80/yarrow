@@ -176,7 +176,7 @@ const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
 if (existsSync(webDist)) {
   await app.register(fstatic, {
     root: webDist, wildcard: false,
-    setHeaders: (res, p) => { if (/\/(assets|zk)\//.test(p)) res.setHeader("cache-control", "public, max-age=31536000, immutable"); },
+    setHeaders: (res, p) => { if (/\/(assets|zk)\//.test(p)) { const r = res as unknown as { header?: (k: string, v: string) => void; setHeader?: (k: string, v: string) => void }; (r.header ?? r.setHeader)!.call(r, "cache-control", "public, max-age=31536000, immutable"); } },
   });
   const stage = params.stage;
   app.setNotFoundHandler((req, reply) => {

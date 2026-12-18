@@ -1,0 +1,74 @@
+import { StrictMode, Suspense, lazy, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/jetbrains-mono";
+import "./styles.css";
+import { brand } from "@pkg/shared/src/brand";
+import { applyTheme } from "./lib/settings";
+import { WalletProvider } from "./lib/wallet";
+import { ToastProvider, LoadingRows } from "./components/ui";
+import { Shell } from "./components/Shell";
+import { Intro } from "./components/Intro";
+import Home from "./pages/Home";
+import NotFound from "./pages/NotFound";
+
+const SafeList = lazy(() => import("./pages/SafeList"));
+const SafeNew = lazy(() => import("./pages/SafeNew"));
+const SafeDetail = lazy(() => import("./pages/SafeDetail"));
+const SafeEmergency = lazy(() => import("./pages/SafeEmergency"));
+const SafeRecovery = lazy(() => import("./pages/SafeRecovery"));
+const Simulator = lazy(() => import("./pages/Simulator"));
+const Cash = lazy(() => import("./pages/Cash"));
+const CashDeposit = lazy(() => import("./pages/CashDeposit"));
+const CashSend = lazy(() => import("./pages/CashSend"));
+const CashReceive = lazy(() => import("./pages/CashReceive"));
+const CashNotes = lazy(() => import("./pages/CashNotes"));
+const Proof = lazy(() => import("./pages/Proof"));
+const Docs = lazy(() => import("./pages/Docs"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Operator = lazy(() => import("./pages/Operator"));
+
+applyTheme();
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => applyTheme());
+
+function App() {
+  const [intro, setIntro] = useState(() => brand.intro.enabled && localStorage.getItem(brand.intro.rememberKey) !== "1" && location.pathname === "/");
+  return (
+    <WalletProvider>
+      <ToastProvider>
+        {intro && <Intro onDone={() => setIntro(false)} />}
+        <BrowserRouter>
+          <Shell>
+            <Suspense fallback={<LoadingRows n={4} />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/safe" element={<SafeList />} />
+                <Route path="/safe/new" element={<SafeNew />} />
+                <Route path="/safe/:vault" element={<SafeDetail />} />
+                <Route path="/safe/:vault/emergency" element={<SafeEmergency />} />
+                <Route path="/safe/:vault/recovery" element={<SafeRecovery />} />
+                <Route path="/offline-recovery" element={<SafeEmergency offline />} />
+                <Route path="/simulator" element={<Simulator />} />
+                <Route path="/cash" element={<Cash />} />
+                <Route path="/cash/deposit" element={<CashDeposit />} />
+                <Route path="/cash/send" element={<CashSend />} />
+                <Route path="/cash/receive" element={<CashReceive />} />
+                <Route path="/cash/notes" element={<CashNotes />} />
+                <Route path="/proof" element={<Proof />} />
+                <Route path="/docs" element={<Docs />} />
+                <Route path="/docs/:page" element={<Docs />} />
+                <Route path="/settings" element={<Settings onReplayIntro={() => setIntro(true)} />} />
+                <Route path="/operator" element={<Operator />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </Shell>
+        </BrowserRouter>
+      </ToastProvider>
+    </WalletProvider>
+  );
+}
+createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);

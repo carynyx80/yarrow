@@ -1,5 +1,6 @@
 import { keccak_256 } from "@noble/hashes/sha3";
-import { poseidon1, poseidon2 } from "poseidon-lite";
+import { poseidon1 } from "poseidon-lite/poseidon1";
+import { poseidon2 } from "poseidon-lite/poseidon2";
 export const P = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 export const toHex32 = (x: bigint) => "0x" + x.toString(16).padStart(64, "0");
 export const bytesToBig = (b: Uint8Array) => b.reduce((a, x) => (a << 8n) | BigInt(x), 0n);

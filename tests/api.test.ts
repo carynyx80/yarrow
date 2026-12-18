@@ -1,7 +1,5 @@
 // Integration tests of the ledger server against Postgres (chain transfer checks are bypassed by seeding rows).
 import { describe, it, expect, beforeAll } from "vitest";
-process.env.DATABASE_URL = "postgres://cairn:cairn@localhost:5432/cairn_test";
-process.env.SAFE_SETUP_FEE_RAW = "0";
 import * as snarkjs from "snarkjs";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import { db, migrate } from "../apps/api/src/db";

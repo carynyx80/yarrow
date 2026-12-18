@@ -1,0 +1,68 @@
+import { useState } from "react";
+import { assetByAddress } from "@pkg/shared/src/tokens";
+import { COMPANY_WALLET } from "@pkg/shared/src/params";
+import { PageHeader, Card, Button, Field, Input, Badge, Addr, TxLink, Empty, ErrorState, useToast } from "../components/ui";
+import { api, type ApiErr } from "../lib/api";
+import { useWallet, waitForTx } from "../lib/wallet";
+import { fmtUnits } from "../lib/format";
+
+type Payout = { id: number; kind: string; asset: string; amount: string; to_address: string; status: string; tx_hash: string | null; created_at: string; last_error: string | null };
+
+export default function Operator() {
+  const w = useWallet();
+  const toast = useToast();
+  const [token, setToken] = useState(() => sessionStorage.getItem("op.token") ?? "");
+  const [list, setList] = useState<Payout[] | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [manual, setManual] = useState<Record<number, string>>({});
+  const auth = { authorization: `Bearer ${token}` };
+  const load = async () => {
+    setErr(null);
+    try { const r = await api<{ payouts: Payout[] }>("/v1/operator/payouts", { headers: auth }); setList(r.payouts); sessionStorage.setItem("op.token", token); }
+    catch (e) { setErr(e as ApiErr); }
+  };
+  const confirm = async (id: number, txHash: string) => {
+    await api(`/v1/operator/payouts/${id}/confirm`, { method: "POST", headers: auth, json: { txHash } });
+    toast({ text: `Payout #${id} recorded as paid.`, tone: "safe", tx: txHash }); await load();
+  };
+  const pay = async (p: Payout) => {
+    setBusy(p.id);
+    try {
+      if (w.address?.toLowerCase() !== COMPANY_WALLET) throw new Error("Connect the company wallet to pay.");
+      const h = await w.sendPlain(p.asset, BigInt(p.amount), p.to_address);
+      await waitForTx(h);
+      await confirm(p.id, h);
+    } catch (e) { toast({ text: (e as Error).message, tone: "danger" }); } finally { setBusy(null); }
+  };
+  const open = list?.filter((p) => p.status !== "paid") ?? [];
+  return (
+    <div className="space-y-6">
+      <PageHeader eyebrow="Company wallet" title="Operator payouts">Pay queued withdrawals from <span className="mono">{COMPANY_WALLET}</span>. Each payment is verified on chain before it is marked paid.</PageHeader>
+      <Card>
+        <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={(e) => { e.preventDefault(); load(); }}>
+          <div className="flex-1"><Field label="Operator token"><Input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" /></Field></div>
+          <Button type="submit">Load payouts</Button>
+        </form>
+        <div className="mt-3"><ErrorState error={err} /></div>
+      </Card>
+      {list && (open.length === 0 ? <Empty title="No payouts waiting." /> : (
+        <div className="space-y-2">{open.map((p) => { const a = assetByAddress(p.asset); return (
+          <Card key={p.id}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><div className="mono text-[16px]">{fmtUnits(p.amount, a?.decimals ?? 18)} {a?.symbol}</div><div className="text-[13px] text-muted">#{p.id} · {p.kind} · to <Addr a={p.to_address} /></div></div>
+              <div className="flex items-center gap-2"><Badge tone="warn">{p.status.replace("_", " ")}</Badge><Button size="sm" busy={busy === p.id} onClick={() => pay(p)}>Pay from connected wallet</Button></div>
+            </div>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <Input className="mono" placeholder="…or paste a payout tx hash" value={manual[p.id] ?? ""} onChange={(e) => setManual({ ...manual, [p.id]: e.target.value })} />
+              <Button size="sm" variant="ghost" onClick={() => confirm(p.id, manual[p.id]).catch((e) => toast({ text: e.message, tone: "danger" }))}>Record</Button>
+            </div>
+            {p.last_error && <p className="mono-s mt-2 text-danger">{p.last_error}</p>}
+          </Card>); })}</div>
+      ))}
+      {list && list.some((p) => p.status === "paid") && (
+        <Card><div className="eyebrow">Paid</div><ul className="mt-3 space-y-1">{list.filter((p) => p.status === "paid").slice(0, 50).map((p) => { const a = assetByAddress(p.asset); return <li key={p.id} className="flex flex-wrap justify-between gap-2 text-[13px]"><span className="mono">#{p.id} {fmtUnits(p.amount, a?.decimals ?? 18)} {a?.symbol}</span><TxLink h={p.tx_hash} /></li>; })}</ul></Card>
+      )}
+    </div>
+  );
+}

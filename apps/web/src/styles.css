@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-overlay: var(--overlay);
+  --color-line: var(--line);
+  --color-line-strong: var(--lineStrong);
+  --color-ink: var(--text);
+  --color-muted: var(--textMuted);
+  --color-faint: var(--textFaint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accentStrong);
+  --color-accent-ink: var(--accentInk);
+  --color-safe: var(--safe);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --font-display: "Instrument Serif", "Times New Roman", serif;
+  --font-ui: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --ease-stone: cubic-bezier(.2,.8,.2,1);
+}
+
+:root {
+  --shadow-1: 0 1px 0 rgba(255,255,255,.03) inset, 0 1px 2px rgba(0,0,0,.4);
+  --shadow-2: 0 12px 40px rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+:root[data-theme="light"] { --shadow-1: 0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(20,20,20,.08); --shadow-2: 0 12px 40px rgba(20,20,20,.12); color-scheme: light; }
+
+html, body { background: var(--bg); color: var(--text); }
+body { font-family: var(--font-ui); font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3 { text-wrap: balance; }
+.display-xl { font-family: var(--font-display); font-weight: 400; font-size: 52px; line-height: 52px; letter-spacing: -0.02em; margin-left: -0.04em; }
+.display-l { font-family: var(--font-display); font-weight: 400; font-size: 38px; line-height: 40px; letter-spacing: -0.015em; margin-left: -0.04em; }
+.display-m { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 32px; letter-spacing: -0.01em; }
+@media (min-width: 1280px) {
+  .display-xl { font-size: 96px; line-height: 92px; }
+  .display-l { font-size: 56px; line-height: 58px; }
+  .display-m { font-size: 36px; line-height: 40px; }
+}
+.num-hero { font-family: var(--font-mono); font-weight: 500; font-size: 32px; line-height: 36px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "zero" 1; }
+@media (min-width: 1280px) { .num-hero { font-size: 44px; line-height: 48px; } }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "zero" 1; font-size: 13px; line-height: 20px; font-weight: 450; }
+.mono-s { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "zero" 1; font-size: 11px; line-height: 16px; letter-spacing: .01em; }
+.eyebrow { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--textMuted); }
+.label { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .01em; }
+.body-l { font-size: 16px; line-height: 26px; }
+@media (min-width: 1280px) { .body-l { font-size: 17px; line-height: 28px; } }
+.measure { max-width: 68ch; }
+.stone { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-1); }
+.stone-lift { transition: transform 180ms var(--ease-stone), border-color 180ms var(--ease-stone); }
+.stone-lift:hover { transform: translateY(-1px); border-color: var(--lineStrong); }
+.grain { position: relative; isolation: isolate; }
+.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: .025;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.shimmer { background: linear-gradient(90deg, var(--raised) 0%, var(--overlay) 50%, var(--raised) 100%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; border-radius: 8px; }
+@keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; } * { scroll-behavior: auto !important; } }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+input, textarea, select { font: inherit; color: inherit; }
+::selection { background: var(--accent); color: var(--accentInk); }
