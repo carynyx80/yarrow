@@ -9,6 +9,7 @@ import { Copy } from "../components/ui";
 import { AppIcon } from "../components/Mark";
 import { Launcher, CmdIcon } from "../components/CommandPalette";
 import { ScrollStory } from "../components/ScrollStory";
+import { PrivacyArchitecture } from "../components/PrivacyArchitecture";
 import { useApi } from "../lib/api";
 
 type Stats = { shieldedDeposits: number; shieldedWithdrawals: number; safes: number; emergencySweeps: number };
@@ -144,6 +145,8 @@ export default function Landing() {
           </Bento>
         </div>
       </Wrap>
+
+      <PrivacyArchitecture />
 
       {/* keycaps */}
       <section className="relative overflow-hidden border-y border-line">

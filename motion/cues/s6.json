@@ -1,0 +1,20 @@
+[
+ {"t": 40.45, "type": "swish"},
+ {"t": 40.6, "type": "digital", "len": 0.8},
+ {"t": 40.9, "type": "swish"},
+ {"t": 41.45, "type": "digital", "len": 1.4},
+ {"t": 41.5, "type": "blip", "pitch": 0},
+ {"t": 42.5, "type": "riser", "len": 1.0},
+ {"t": 43.5, "type": "impact"},
+ {"t": 43.5, "type": "freeze"},
+ {"t": 44.0, "type": "cancel"},
+ {"t": 44.25, "type": "swish"},
+ {"t": 44.6, "type": "sweep", "len": 1.4},
+ {"t": 44.75, "type": "coin"},
+ {"t": 45.25, "type": "coin"},
+ {"t": 45.7, "type": "coin"},
+ {"t": 46.0, "type": "success"},
+ {"t": 46.25, "type": "key", "pitch": 0},
+ {"t": 46.75, "type": "pop", "pitch": 7},
+ {"t": 47.45, "type": "whoosh", "len": 0.55}
+]

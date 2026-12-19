@@ -1,128 +1,171 @@
 {
-  "title": "Yarrow — explained",
-  "fps": 30,
-  "width": 1920,
-  "height": 1080,
-  "bpm": 100,
-  "duration": 68.4,
-  "key": "D major (Dmaj9 / Bm9 / Gmaj9 / A6sus)",
-  "scenes": [
-    { "id": "s1", "file": "s1.js", "start": 0.0, "dur": 7.2, "label": "Yarrow", "owner": "lead",
-      "story": "Black. One accent dot. The stem grows, branches draw, nine florets pop open. Wordmark 'Yarrow' reveals; tagline 'Private cash. A vault that fights back.' Everything lifts away." },
-    { "id": "s2", "file": "s2.js", "start": 7.2, "dur": 7.2, "label": "The trail", "owner": "agent-a",
-      "story": "Headline 'On-chain, every payment leaves a trail.' A constellation of ~14 address nodes (mono labels like 0x3f…a1) connected by faint lines. A bright pulse hops A→B→C→D, lighting each node. Caption 'Anyone can follow it.' Then all nodes collapse into one point at centre." },
-    { "id": "s3", "file": "s3.js", "start": 14.4, "dur": 9.6, "label": "Private Cash", "owner": "agent-a",
-      "story": "Eyebrow 'PRIVATE CASH', headline 'Deposit a fixed amount.' Five identical '100 USDG' coins drop into a row. Caption 'Every deposit in a pool is the same size.' The coins rise to become the leaves of a Merkle tree; edges draw level by level to a root that pulses. One leaf highlights and a note card slides out: 'yarrownote-v1-3xQf…h7Lp' with a lock. Caption 'Your note stays in your browser, encrypted.'" },
-    { "id": "s4", "file": "s4.js", "start": 24.0, "dur": 9.6, "label": "Withdraw", "owner": "agent-b",
-      "story": "Headline 'Withdraw with a proof.' The note card slides into a proving seal: concentric dashed rings assemble and rotate, mono 'Groth16 · proving' with a progress counter. Snap: green check inside the seal, label 'verified · nullifier spent'. Payout '99.75 USDG' travels to a 'Fresh address 0x9f…2c' card. A dashed line tries to connect the original deposit to the fresh address and breaks with a red ✕. Caption 'The proof never says which deposit was yours.'" },
-    { "id": "s5", "file": "s5.js", "start": 33.6, "dur": 9.6, "label": "The Safe", "owner": "agent-b",
-      "story": "Eyebrow 'THE SAFE', headline 'Every withdrawal waits.' A horizontal timeline draws with nodes Request · Delay · Execute. 'Request' stamps. A big countdown ring fills while digits count down from 24:00:00. Alert badge 'Unexpected request' (warn colour). A 'Cancel' button presses; the request strikes through, ring empties. Caption 'A stolen key can't pay out instantly.'" },
-    { "id": "s6", "file": "s6.js", "start": 43.2, "dur": 9.6, "label": "Recovery", "owner": "agent-c",
-      "story": "Headline 'Freeze and sweep with your recovery key.' 24 word tiles flip in (6×4 grid, numbered, words blurred/masked). Tiles compress into rows of hash-chain squares labelled 'WOTS+ · hash-based'. A Safe card frosts over: 'FROZEN' (info blue, snowflake). Coins sweep along an arc into a 'Backup address' card. Caption 'Recovery signatures believed to resist quantum attacks.'" },
-    { "id": "s7", "file": "s7.js", "start": 52.8, "dur": 7.2, "label": "Proof", "owner": "agent-c",
-      "story": "Headline 'Custodial, and open about it.' A balance scale assembles: left pan 'Held on-chain' (coins stack), right pan 'Owed' (ledger rows). The beam wobbles and settles level. Mono 'company wallet 0xd1e6…c153'. Caption 'Anyone can check the reserves, live.'" },
-    { "id": "s8", "file": "s8.js", "start": 60.0, "dur": 8.4, "label": "www.yarrow.ink", "owner": "lead",
-      "story": "The mark blooms again at centre, wordmark 'Yarrow', tagline, then 'www.yarrow.ink' with an underline that draws. Small footer: 'Robinhood Chain · Custodial · Unaudited' and the not-affiliated line. Fade to black." }
-  ],
-  "cue_types": {
-    "tick": "very short, soft high click (UI tick)",
-    "pop": "round bubbly pop, pitched; use 'pitch' semitones offset from D5",
-    "rise": "short airy upward swell, length given by 'len'",
-    "whoosh": "airy noise sweep, transition; 'len' seconds",
-    "whoosh_small": "short, light whoosh (0.35s)",
-    "chime": "bell/glass chime, D major triad shimmer, long tail",
-    "chime_low": "deeper bell, root D4",
-    "soft_hit": "soft cinematic low thump with short air tail",
-    "impact": "punchy sub hit + click, decisive",
-    "blip": "digital sine blip, pitched; 'pitch' semitones offset from A5",
-    "coin": "small metallic coin clink",
-    "lock": "mechanical lock click (two quick clicks)",
-    "riser": "tension riser (noise + rising tone), 'len' seconds, ends exactly at cue time + len",
-    "glitch": "short digital glitch/crack (break)",
-    "stamp": "firm stamp/press thunk",
-    "clock": "tiny wooden clock tick",
-    "alert": "two-tone soft alert (warn), not harsh",
-    "cancel": "low muted thud + reverse swish",
-    "shimmer": "sparkly granular shimmer, 'len' seconds",
-    "digital": "fast sequence of tiny digital chirps, 'len' seconds",
-    "freeze": "icy crystalline crackle + high glassy tone",
-    "sweep": "long smooth whoosh that pans left→right, 'len' seconds",
-    "settle": "soft wooden knock then calm",
-    "thud": "soft low thud"
+ "title": "Yarrow explained",
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "bpm": 120,
+ "duration": 72.0,
+ "key": "A major / F# minor (Amaj9, F#m11, Dmaj9, E6sus)",
+ "scenes": [
+  {
+   "id": "s1",
+   "file": "s1.js",
+   "start": 0.0,
+   "dur": 6.0,
+   "label": "Yarrow",
+   "owner": "lead",
+   "story": "Cold open. Coral light beams sweep in from the right like the website hero. The Yarrow logo grows from its stem up, a soft coral bloom behind it. The wordmark 'Yarrow' rises in. Line: 'Private money that fights back.' Then everything lifts away."
   },
-  "cues": [
-    { "t": 0.30, "type": "tick" },
-    { "t": 0.60, "type": "rise", "len": 1.2 },
-    { "t": 1.80, "type": "whoosh_small" },
-    { "t": 2.40, "type": "pop", "pitch": 0 }, { "t": 2.50, "type": "pop", "pitch": 2 }, { "t": 2.60, "type": "pop", "pitch": 4 },
-    { "t": 2.70, "type": "pop", "pitch": 7 }, { "t": 2.80, "type": "pop", "pitch": 9 }, { "t": 2.90, "type": "pop", "pitch": 12 },
-    { "t": 3.00, "type": "pop", "pitch": 14 }, { "t": 3.10, "type": "pop", "pitch": 16 }, { "t": 3.20, "type": "pop", "pitch": 19 },
-    { "t": 3.60, "type": "chime" },
-    { "t": 4.80, "type": "soft_hit" },
-    { "t": 6.70, "type": "whoosh", "len": 0.8 },
-
-    { "t": 7.50, "type": "tick" }, { "t": 7.80, "type": "tick" }, { "t": 8.10, "type": "tick" }, { "t": 8.40, "type": "tick" }, { "t": 8.70, "type": "tick" },
-    { "t": 9.60, "type": "blip", "pitch": 0 }, { "t": 10.20, "type": "blip", "pitch": 3 }, { "t": 10.80, "type": "blip", "pitch": 7 }, { "t": 11.40, "type": "blip", "pitch": 10 },
-    { "t": 12.00, "type": "soft_hit" },
-    { "t": 13.50, "type": "whoosh", "len": 0.9 },
-
-    { "t": 14.40, "type": "impact" },
-    { "t": 15.00, "type": "coin" }, { "t": 15.60, "type": "coin" }, { "t": 16.20, "type": "coin" }, { "t": 16.80, "type": "coin" }, { "t": 17.40, "type": "coin" },
-    { "t": 18.00, "type": "whoosh_small" },
-    { "t": 18.60, "type": "tick" }, { "t": 19.20, "type": "tick" }, { "t": 19.80, "type": "tick" },
-    { "t": 20.40, "type": "chime_low" },
-    { "t": 21.60, "type": "lock" },
-    { "t": 23.30, "type": "whoosh", "len": 0.7 },
-
-    { "t": 24.60, "type": "riser", "len": 2.4 },
-    { "t": 27.00, "type": "impact" }, { "t": 27.00, "type": "chime" },
-    { "t": 27.60, "type": "whoosh_small" },
-    { "t": 29.40, "type": "coin" },
-    { "t": 31.20, "type": "glitch" },
-    { "t": 33.00, "type": "whoosh", "len": 0.6 },
-
-    { "t": 33.60, "type": "impact" },
-    { "t": 34.20, "type": "tick" }, { "t": 34.60, "type": "tick" }, { "t": 35.00, "type": "tick" },
-    { "t": 35.40, "type": "stamp" },
-    { "t": 35.70, "type": "clock" }, { "t": 36.00, "type": "clock" }, { "t": 36.30, "type": "clock" }, { "t": 36.60, "type": "clock" },
-    { "t": 36.90, "type": "clock" }, { "t": 37.20, "type": "clock" }, { "t": 37.50, "type": "clock" }, { "t": 37.80, "type": "clock" }, { "t": 38.10, "type": "clock" },
-    { "t": 38.40, "type": "alert" },
-    { "t": 39.60, "type": "cancel" },
-    { "t": 40.20, "type": "soft_hit" },
-    { "t": 42.60, "type": "whoosh", "len": 0.6 },
-
-    { "t": 43.80, "type": "shimmer", "len": 1.6 },
-    { "t": 45.60, "type": "whoosh_small" },
-    { "t": 46.20, "type": "digital", "len": 1.0 },
-    { "t": 47.40, "type": "freeze" },
-    { "t": 48.60, "type": "sweep", "len": 1.8 },
-    { "t": 50.40, "type": "coin" },
-    { "t": 50.40, "type": "soft_hit" },
-    { "t": 52.20, "type": "whoosh", "len": 0.6 },
-
-    { "t": 53.40, "type": "tick" },
-    { "t": 54.00, "type": "thud" },
-    { "t": 54.60, "type": "coin" }, { "t": 54.90, "type": "coin" },
-    { "t": 55.80, "type": "settle" },
-    { "t": 57.00, "type": "chime_low" },
-    { "t": 59.40, "type": "whoosh", "len": 0.6 },
-
-    { "t": 60.20, "type": "pop", "pitch": 0 }, { "t": 60.30, "type": "pop", "pitch": 4 }, { "t": 60.40, "type": "pop", "pitch": 7 },
-    { "t": 60.50, "type": "pop", "pitch": 12 }, { "t": 60.60, "type": "pop", "pitch": 16 },
-    { "t": 60.90, "type": "chime" },
-    { "t": 62.10, "type": "soft_hit" },
-    { "t": 63.30, "type": "shimmer", "len": 1.2 }
-  ],
-  "music": {
-    "notes": "Minimal, warm, premium. BPM 100 (beat 0.6s, bar 2.4s). Sections follow the scenes.",
-    "sections": [
-      { "from": 0.0, "to": 7.2, "mood": "intro: soft sustained pad + sub swell, no drums" },
-      { "from": 7.2, "to": 14.4, "mood": "curious: soft kick on 1 and 3, closed hat 8ths low, muted pluck motif" },
-      { "from": 14.4, "to": 33.6, "mood": "groove: full but airy; kick, hat, rim on 2/4, warm bass, plucked arpeggio, pad" },
-      { "from": 33.6, "to": 43.2, "mood": "tension: switch to Bm, filtered bass, ticking hats, arp sparser" },
-      { "from": 43.2, "to": 52.8, "mood": "build: riser layers, arp opens up, ends with drop-out at 52.2" },
-      { "from": 52.8, "to": 60.0, "mood": "resolve: back to Dmaj9 groove, gentler" },
-      { "from": 60.0, "to": 68.4, "mood": "outro: drums stop at 60.0, final Dmaj9 chord swells and rings out, fade to silence by 68.4" }
-    ]
+  {
+   "id": "s2",
+   "file": "s2.js",
+   "start": 6.0,
+   "dur": 8.0,
+   "label": "The problem",
+   "owner": "agent-s2",
+   "story": "Headline: 'On a public chain, every payment is a trail.' A wallet card in the centre (address 0x7a3f\u202691c2, balance). Payments fly out to other wallets; each new transaction draws a line and a new node, the graph spreads across the frame. A scanning lens/highlight follows the trail node to node. Caption: 'Anyone can follow it. Forever.' Ends with the whole graph dimming to a single coral point at the centre (hand-off to s3)."
+  },
+  {
+   "id": "s3",
+   "file": "s3.js",
+   "start": 14.0,
+   "dur": 8.0,
+   "label": "Private Cash",
+   "owner": "agent-s3",
+   "story": "Headline: 'Deposit a fixed amount.' A row of keycaps shows the denominations: 10, 50, 100, 500, 1,000 USDG. The 100 key gets pressed. The browser makes a secret note (a glass card with a masked note string like yarrow-note-\u2022\u2022\u2022\u2022 and a lock icon), caption 'Your note stays on your device.' The note's commitment (a small coral hexagon/dot) drops into a wide Merkle tree whose bottom row is full of identical grey leaves; it lands and becomes indistinguishable from the others. Line: 'It joins every other deposit of the same size.'"
+  },
+  {
+   "id": "s4",
+   "file": "s4.js",
+   "start": 22.0,
+   "dur": 8.0,
+   "label": "Withdraw",
+   "owner": "agent-s4",
+   "story": "Headline: 'Withdraw with a zero-knowledge proof.' Left: a browser window; a proof is generated (a circular progress ring with a mono readout 'Generating proof'), then a compact proof card 'Groth16 proof' slides right to a server check 'Verified' with a green tick. The payout goes to a brand-new address on the right. The dashed line from the original deposit to this address appears, then snaps and fades. Line: 'It proves you own a deposit, not which one.'"
+  },
+  {
+   "id": "s5",
+   "file": "s5.js",
+   "start": 30.0,
+   "dur": 10.0,
+   "label": "The Safe",
+   "owner": "agent-s5",
+   "story": "Headline: 'A Safe that a stolen key can't empty.' A hooded attacker icon/red key grabs the owner key and requests 'Withdraw 5,000 USDG'. Instead of leaving, the request enters a large delay ring that starts counting down 24:00:00 (hours fast-forwarding). At the same moment, alerts fan out: a phone push notification 'Withdrawal requested on your Safe' with a coral Cancel button, an email card and a webhook card. A finger tap/cursor presses Cancel. The ring stops, request shows 'Cancelled', funds stay. Line: 'Every withdrawal waits. You get time to say no.'"
+  },
+  {
+   "id": "s6",
+   "file": "s6.js",
+   "start": 40.0,
+   "dur": 8.0,
+   "label": "Recovery",
+   "owner": "agent-s6",
+   "story": "Headline: 'Your recovery phrase outranks a stolen key.' A 24-word phrase grid (blurred words, numbered 1-24, only a few visible like 'orbit', 'lantern') on a glass card. It signs with a hash-based WOTS+ signature: visualise hash chains (rows of small squares stepping forward). The Safe card switches to 'Frozen' (icy blue tint), pending requests cancelled, balances sweep as a stream of coins to a new safe address. Small label: 'Hash-based signatures for recovery.' Then 'Rotate key' ticks."
+  },
+  {
+   "id": "s7",
+   "file": "s7.js",
+   "start": 48.0,
+   "dur": 10.0,
+   "label": "Everything else",
+   "owner": "agent-s7",
+   "story": "Raycast-style command palette: a glass launcher window centre, search field with blinking caret, typing 'yarrow'. The list fills with features, each row an icon tile + title + subtitle: Payment links (Get paid without sharing your wallet), Split and schedule (Spread a withdrawal over hours), Spending limits (Small payments fast, big ones wait), Passkey unlock (Open your notes with Face ID), Attack simulator (Watch a stolen key fail). The selection highlight steps down row by row with key presses (arrow keys shown as keycaps at the bottom: up/down/enter). At the end the window shrinks and the rows explode into a bento grid of five cards for a beat, then fly out."
+  },
+  {
+   "id": "s8",
+   "file": "s8.js",
+   "start": 58.0,
+   "dur": 6.0,
+   "label": "Proof",
+   "owner": "agent-s8",
+   "story": "Headline: 'Custodial, and open about it.' A balance: left pan 'Held on-chain', right pan 'Owed to users'; it settles level, a green 'Covered' badge. Company wallet chip 'company wallet 0xd1e6\u2026c153'. Two honest pills: 'Custodial' and 'Unaudited'. Line: 'Anyone can check the reserves, live.'"
+  },
+  {
+   "id": "s9",
+   "file": "s9.js",
+   "start": 64.0,
+   "dur": 8.0,
+   "label": "Start",
+   "owner": "lead",
+   "story": "End card. App icon tile (dark rounded square with the coral logo) pops in with a glow. 'Private money that fights back.' Button-like pill 'www.yarrow.ink'. Small footer 'Yarrow is an independent project, not affiliated with Robinhood or any issuer.' Hold, then fade to black by 72.0."
   }
+ ],
+ "cue_types": {
+  "tick": "very short, soft high click (UI tick)",
+  "pop": "round bubbly pop, pitched; use 'pitch' semitones offset from D5",
+  "rise": "short airy upward swell, length given by 'len'",
+  "whoosh": "airy noise sweep, transition; 'len' seconds",
+  "whoosh_small": "short, light whoosh (0.35s)",
+  "chime": "bell/glass chime, D major triad shimmer, long tail",
+  "chime_low": "deeper bell, root D4",
+  "soft_hit": "soft cinematic low thump with short air tail",
+  "impact": "punchy sub hit + click, decisive",
+  "blip": "digital sine blip, pitched; 'pitch' semitones offset from A5",
+  "coin": "small metallic coin clink",
+  "lock": "mechanical lock click (two quick clicks)",
+  "riser": "tension riser (noise + rising tone), 'len' seconds, ends exactly at cue time + len",
+  "glitch": "short digital glitch/crack (break)",
+  "stamp": "firm stamp/press thunk",
+  "clock": "tiny wooden clock tick",
+  "alert": "two-tone soft alert (warn), not harsh",
+  "cancel": "low muted thud + reverse swish",
+  "shimmer": "sparkly granular shimmer, 'len' seconds",
+  "digital": "fast sequence of tiny digital chirps, 'len' seconds",
+  "freeze": "icy crystalline crackle + high glassy tone",
+  "sweep": "long smooth whoosh that pans left\u2192right, 'len' seconds",
+  "settle": "soft wooden knock then calm",
+  "thud": "soft low thud",
+  "key": "crisp mechanical keycap press (Raycast keyboard), short, pitched slightly by 'pitch' semitones",
+  "type": "burst of soft key clicks for typing, 'len' seconds, roughly 14 clicks/second",
+  "swish": "very short airy UI swish for a card sliding in (0.25s)",
+  "bloom": "soft warm swell with a bright top, for a logo or hero reveal, 'len' seconds",
+  "notify": "modern two-note phone notification ping, friendly",
+  "success": "gentle rising two-note confirm chime",
+  "deny": "short low muted buzz for a rejected action"
+ },
+ "cues": [],
+ "music": {
+  "notes": "Modern, precise, premium electronic. 120 BPM (beat 0.5s, bar 2.0s). Clean sub bass, tight soft kick, glassy plucks, wide airy pads, tasteful side-chain. Nothing cheesy, no EDM drops. Sections follow the scenes.",
+  "sections": [
+   {
+    "from": 0.0,
+    "to": 6.0,
+    "mood": "intro: airy pad swell + sub bloom under the logo reveal, filtered pluck motif enters at 2.0"
+   },
+   {
+    "from": 6.0,
+    "to": 14.0,
+    "mood": "problem: slightly uneasy, F#m11, ticking hats, muted pulse, no kick yet"
+   },
+   {
+    "from": 14.0,
+    "to": 30.0,
+    "mood": "groove: kick enters at 14.0, warm bass, plucked arpeggio, light clap on 2 and 4, optimistic Amaj9 / Dmaj9"
+   },
+   {
+    "from": 30.0,
+    "to": 40.0,
+    "mood": "tension: half-time feel, F#m, filtered bass, clock-like hat ticks, release when Cancel is pressed at ~36.0"
+   },
+   {
+    "from": 40.0,
+    "to": 48.0,
+    "mood": "resolve: confident, full groove returns, bright arp"
+   },
+   {
+    "from": 48.0,
+    "to": 58.0,
+    "mood": "showcase: most energetic, driving 16th plucks, wide pads, short riser into 58.0"
+   },
+   {
+    "from": 58.0,
+    "to": 64.0,
+    "mood": "calm: drums thin out to kick + hat, warm chords"
+   },
+   {
+    "from": 64.0,
+    "to": 72.0,
+    "mood": "outro: drums stop at 64.0, final Amaj9 swells and rings, fade to silence by 71.8"
+   }
+  ]
+ }
 }

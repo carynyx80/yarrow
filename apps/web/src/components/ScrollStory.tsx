@@ -4,7 +4,7 @@ import { Button } from "./ui";
 
 // The explainer film (motion/), embedded frame-accurately: page scroll drives the film's clock.
 // The frame renders the same deterministic scenes used for the video, so there is no video decoding while scrubbing.
-const DURATION = 65.8; // stop on the final wordmark, before the film fades to black
+const DURATION = 68.0; // stop on the end card, before the film fades to black
 const CHAPTERS: [number, string][] = [
   [0, "Yarrow"], [7.2, "The problem"], [14.4, "Private cash"], [24, "Withdraw"],
   [33.6, "The Safe"], [43.2, "Recovery"], [52.8, "Reserves"], [60, "Start"],

@@ -1,6 +1,6 @@
 import * as k from "./kit.js";
 const tl = await (await fetch("./timeline.json")).json();
-await Promise.all([`400 40px "Instrument Serif"`, `italic 400 40px "Instrument Serif"`, `500 40px "Plus Jakarta Sans"`, `500 40px "JetBrains Mono"`].map((f) => document.fonts.load(f)));
+await Promise.all([`500 40px "Plus Jakarta Sans"`, `700 40px "Plus Jakarta Sans"`, `500 40px "JetBrains Mono"`].map((f) => document.fonts.load(f)));
 await document.fonts.ready;
 const host = document.getElementById("scenes");
 const only = new URLSearchParams(location.search).get("only"); // preview a single scene
@@ -29,7 +29,7 @@ window.render = (t) => {
   g.style.transform = `translate(${-Math.floor(gr() * 64)}px, ${-Math.floor(gr() * 64)}px)`;
   // slow ambient glow drifting behind everything
   const gx_ = 50 + Math.sin(t * 0.21) * 18, gy_ = 42 + Math.cos(t * 0.17) * 10;
-  glow.style.background = `radial-gradient(900px 640px at ${gx_}% ${gy_}%, rgba(201,185,154,.07), rgba(201,185,154,0) 70%)`;
+  glow.style.background = `radial-gradient(900px 640px at ${gx_}% ${gy_}%, rgba(255,99,99,.06), rgba(255,99,99,0) 70%)`;
   let active = null;
   for (const s of scenes) {
     const on = t >= s.start && t < s.start + s.dur;
@@ -41,7 +41,7 @@ window.render = (t) => {
   const lt = active ? t - active.start : 0;
   const o = mid ? Math.min(k.seg(lt, 0.3, 0.9), 1 - k.seg(lt, active.dur - 0.6, active.dur - 0.2)) : 0;
   chapter.style.opacity = o.toFixed(3); barBox.style.opacity = (o * 0.9).toFixed(3);
-  if (active) chapter.innerHTML = `<b>${String(active.i).padStart(2, "0")}</b> &nbsp;/&nbsp; 06 &nbsp;&nbsp; ${active.label}`;
+  if (active) chapter.innerHTML = `<b>${String(active.i).padStart(2, "0")}</b><span>${active.label}</span>`;
   const a = tl.scenes[1].start, b = tl.scenes[tl.scenes.length - 1].start;
   bar.style.width = `${(k.clamp((t - a) / (b - a)) * 100).toFixed(3)}%`;
 };
@@ -59,7 +59,7 @@ if (new URLSearchParams(location.search).get("embed")) {
   let want = 0, raf = 0;
   addEventListener("message", (e) => {
     if (e.origin !== location.origin || typeof e.data?.storyT !== "number") return;
-    want = Math.max(0, Math.min(tl.duration ?? 68.4, e.data.storyT));
+    want = Math.max(0, Math.min(tl.duration, e.data.storyT));
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; window.render(want); });
   });
   parent.postMessage({ storyReady: true }, location.origin);
