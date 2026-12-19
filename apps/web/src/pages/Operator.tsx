@@ -36,6 +36,16 @@ export default function Operator() {
       await confirm(p.id, h);
     } catch (e) { toast({ text: (e as Error).message, tone: "danger" }); } finally { setBusy(null); }
   };
+  const backup = async () => {
+    try {
+      const res = await fetch("/v1/operator/backup", { headers: auth });
+      if (!res.ok) throw new Error(res.status === 401 ? "Operator token required." : `Backup failed (${res.status}).`);
+      const blob = await res.blob();
+      const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "yarrow-backup.json";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+      toast({ text: "Backup downloaded. Store it somewhere safe and offline.", tone: "safe" });
+    } catch (e) { toast({ text: (e as Error).message, tone: "danger" }); }
+  };
   const open = list?.filter((p) => p.status !== "paid" && isDue(p)) ?? [];
   const later = (list?.filter((p) => p.status !== "paid" && !isDue(p)) ?? []).sort((a, b) => Date.parse(a.not_before!) - Date.parse(b.not_before!));
   return (
@@ -45,6 +55,7 @@ export default function Operator() {
         <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={(e) => { e.preventDefault(); load(); }}>
           <div className="flex-1"><Field label="Operator token"><Input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" /></Field></div>
           <Button type="submit">Load payouts</Button>
+          <Button type="button" variant="ghost" onClick={backup} disabled={!token}>Download backup</Button>
         </form>
         <div className="mt-3"><ErrorState error={err} /></div>
       </Card>

@@ -138,6 +138,22 @@ function operator(req: { headers: Record<string, unknown> }) {
   if (!opToken || opToken.length < 24 || h.length !== opToken.length || !timingSafeEqual(Buffer.from(h), Buffer.from(opToken)))
     throw new ApiError(401, "UNAUTHORIZED", "Operator token required.");
 }
+// Full ledger backup: every table as JSON, in one consistent snapshot. Operator only.
+app.get("/v1/operator/backup", { config: { rateLimit: { max: 4, timeWindow: "1 minute" } } }, async (r, reply) => {
+  operator(r);
+  const c = await db.connect();
+  try {
+    await c.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    const { rows: ts } = await c.query<{ t: string }>("SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY 1");
+    const tables: Record<string, unknown[]> = {};
+    for (const { t } of ts) tables[t] = (await c.query(`SELECT * FROM "${t.replace(/"/g, "")}"`)).rows;
+    await c.query("COMMIT");
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    reply.header("content-disposition", `attachment; filename="yarrow-backup-${stamp}.json"`);
+    reply.header("cache-control", "no-store");
+    return { format: "yarrow-backup/v1", createdAt: new Date().toISOString(), version: process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7) ?? null, tables };
+  } catch (e) { await c.query("ROLLBACK").catch(() => {}); throw e; } finally { c.release(); }
+});
 app.get<{ Querystring: { status?: string } }>("/v1/operator/payouts", { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } }, async (r) => { operator(r); return { payouts: await listPayouts(r.query.status) }; });
 app.post<{ Params: { id: string } }>("/v1/operator/payouts/:id/confirm", { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } }, async (r) => {
   operator(r);
