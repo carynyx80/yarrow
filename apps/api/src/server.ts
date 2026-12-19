@@ -203,6 +203,12 @@ if (existsSync(webDist)) {
     return reply.type("text/html").sendFile("index.html");
   });
 }
+// The bare domain sends everyone to www over HTTPS, so passkeys, sessions and
+// wallet sign-ins always live on one origin.
+app.addHook("onRequest", async (req, reply) => {
+  const host = (req.headers.host ?? "").toLowerCase().split(":")[0];
+  if (host === "yarrow.ink") return reply.redirect(`https://www.yarrow.ink${req.url}`, 301);
+});
 app.addHook("onSend", async (_req, reply, payload) => {
   reply.header("x-content-type-options", "nosniff");
   reply.header("referrer-policy", "no-referrer");
