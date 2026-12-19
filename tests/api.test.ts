@@ -81,7 +81,7 @@ describe("safe", { timeout: 120000 }, () => {
     const attacker = "0x00000000000000000000000000000000000000aa";
     const req = await safe.ownerAction("request", { vault, asset: USDG, amount: "5000000", to: attacker,
       ...(await signOwner({ action: "request_withdrawal", vault, nonce: 0, asset: USDG, amount: "5000000", to: attacker })) });
-    expect(req.unlockAt - now()).toBeGreaterThanOrEqual(3599);
+    expect((req as { unlockAt: number }).unlockAt - now()).toBeGreaterThanOrEqual(3599);
     await expect(safe.ownerAction("execute", { vault, requestId: 1, ...(await signOwner({ action: "execute_withdrawal", vault, nonce: 1, requestId: 1 })) }))
       .rejects.toMatchObject({ code: "TooEarly" });
     // replayed signature (old nonce) rejected

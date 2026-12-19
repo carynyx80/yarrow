@@ -21,7 +21,10 @@ export type OwnerAction =
   | { action: "cancel_limit"; vault: string; nonce: number; asset: string }
   | { action: "set_fast_delay"; vault: string; nonce: number; fastDelay: number }
   | { action: "apply_fast_delay"; vault: string; nonce: number }
-  | { action: "cancel_fast_delay"; vault: string; nonce: number };
+  | { action: "cancel_fast_delay"; vault: string; nonce: number }
+  // Marketplace automation agents: they can only cancel withdrawal requests or send alerts, never move funds.
+  | { action: "agent_install"; vault: string; nonce: number; agent: string }
+  | { action: "agent_remove"; vault: string; nonce: number; install: number };
 
 /** Backwards compatible: one "key: value" line per field in insertion order. Undefined fields are skipped so older actions sign the same text. */
 export function ownerMessage(a: OwnerAction, issuedAt: number, brandName: string): string {

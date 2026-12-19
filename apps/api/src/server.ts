@@ -16,6 +16,7 @@ import { startWatcher, watcherStats, channelsAvailable } from "./alerts";
 import { verifyChain } from "./ledger";
 import { register as registerSafeV2 } from "./routes/safe_v2";
 import { register as registerCashV2 } from "./routes/cash_v2";
+import { register as registerMarket } from "./routes/market";
 import { brand } from "../../../packages/shared/src/brand";
 import { params, COMPANY_WALLET, LEGACY_COMPANY_WALLETS } from "../../../packages/shared/src/params";
 import { assets, denominations, NATIVE } from "../../../packages/shared/src/tokens";
@@ -186,6 +187,7 @@ app.get("/healthz", async (_req, reply) => {
 
 await registerSafeV2(app);
 await registerCashV2(app);
+await registerMarket(app, operator);
 
 // ---------- web app ----------
 const webDist = process.env.WEB_DIST ?? fileURLToPath(new URL("../../web/dist", import.meta.url));

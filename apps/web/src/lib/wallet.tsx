@@ -16,6 +16,8 @@ type Ctx = {
   signMessage: (m: string) => Promise<Hex>;
   sendTagged: (asset: string, amount: bigint, kind: keyof typeof TAG, payload32: string) => Promise<Hex>;
   sendPlain: (asset: string, amount: bigint, to: string) => Promise<Hex>;
+  /** Any transaction from the connected wallet; `to` null deploys a contract. */
+  sendTx: (to: string | null, data: Hex, value?: bigint) => Promise<Hex>;
 };
 const WalletCtx = createContext<Ctx | null>(null);
 export const useWallet = () => useContext(WalletCtx)!;
@@ -92,10 +94,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     return (await p.request({ method: "personal_sign", params: [toHex(m), from] })) as Hex;
   }, [ensure]);
 
-  const sendRaw = useCallback(async (to: string, data: Hex, value: bigint) => {
+  const sendRaw = useCallback(async (to: string | null, data: Hex, value: bigint) => {
     const { p, from } = await ensure();
-    return (await p.request({ method: "eth_sendTransaction", params: [{ from, to, data, value: numberToHex(value) }] })) as Hex;
+    return (await p.request({ method: "eth_sendTransaction", params: [{ from, ...(to ? { to } : {}), data, value: numberToHex(value) }] })) as Hex;
   }, [ensure]);
+  const sendTx = useCallback((to: string | null, data: Hex, value = 0n) => sendRaw(to, data, value), [sendRaw]);
 
   const sendTagged = useCallback(async (asset: string, amount: bigint, kind: keyof typeof TAG, payload32: string) => {
     const sfx = TAG[kind] + payload32.replace(/^0x/, "").toLowerCase().padStart(64, "0");
@@ -109,8 +112,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     return sendRaw(asset, encodeFunctionData({ abi: erc20Abi, functionName: "transfer", args: [to as Hex, amount] }), 0n);
   }, [sendRaw]);
 
-  const value = useMemo<Ctx>(() => ({ address, chainId, wrongChain: !!address && chainId !== CHAIN.id, providers, hasWallet, connect, disconnect, switchChain, signMessage, sendTagged, sendPlain }),
-    [address, chainId, providers, hasWallet, connect, disconnect, switchChain, signMessage, sendTagged, sendPlain]);
+  const value = useMemo<Ctx>(() => ({ address, chainId, wrongChain: !!address && chainId !== CHAIN.id, providers, hasWallet, connect, disconnect, switchChain, signMessage, sendTagged, sendPlain, sendTx }),
+    [address, chainId, providers, hasWallet, connect, disconnect, switchChain, signMessage, sendTagged, sendPlain, sendTx]);
   return <WalletCtx.Provider value={value}>{children}</WalletCtx.Provider>;
 }
 

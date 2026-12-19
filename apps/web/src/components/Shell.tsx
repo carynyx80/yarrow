@@ -19,6 +19,7 @@ const NAV = [
   { to: "/safe", label: "Safe", icon: Icon.safe },
   { to: "/cash", label: "Private Cash", icon: Icon.cash, end: true },
   { to: "/cash/receive", label: "Receive", icon: Icon.receive },
+  { to: "/market", label: "Agents", icon: Icon.agents },
   { to: "/simulator", label: "Simulator", icon: Icon.sim },
   { to: "/proof", label: "Proof", icon: Icon.proof },
   { to: "/docs", label: "Docs", icon: Icon.docs },

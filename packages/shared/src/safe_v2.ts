@@ -8,7 +8,7 @@ export const GUARDIAN = {
   /** Alert kinds that reach the guardian channels. */
   alertKinds: [
     "WithdrawalRequested", "WithdrawalCancelled", "DelayChangeProposed", "OwnerChangeProposed", "EmergencySweep",
-    "Reminder", "WithdrawalExpired", "LimitIncreaseProposed", "FastDelayDecreaseProposed", "GuardianTest", "GuardianChannelRemoved",
+    "Reminder", "WithdrawalExpired", "LimitIncreaseProposed", "FastDelayDecreaseProposed", "GuardianTest", "GuardianChannelRemoved", "AgentFlagged", "AgentInstalled",
   ] as const,
 } as const;
 export type GuardianChannel = (typeof GUARDIAN.channels)[number];

@@ -33,6 +33,10 @@ const Operator = lazy(() => import("./pages/Operator"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
 const PayLink = lazy(() => import("./pages/PayLink"));
 const SafeCancel = lazy(() => import("./pages/SafeCancel"));
+const Market = lazy(() => import("./pages/Market"));
+const MarketAgent = lazy(() => import("./pages/MarketAgent"));
+const MarketPublish = lazy(() => import("./pages/MarketPublish"));
+const MarketMine = lazy(() => import("./pages/MarketMine"));
 
 applyTheme();
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => applyTheme());
@@ -63,6 +67,11 @@ function App() {
                 <Route path="/cash/send" element={<CashSend />} />
                 <Route path="/cash/receive" element={<CashReceive />} />
                 <Route path="/cash/notes" element={<CashNotes />} />
+                <Route path="/market" element={<Market />} />
+                <Route path="/market/publish" element={<MarketPublish />} />
+                <Route path="/market/edit/:id" element={<MarketPublish />} />
+                <Route path="/market/me" element={<MarketMine />} />
+                <Route path="/market/:id" element={<MarketAgent />} />
                 <Route path="/proof" element={<Proof />} />
                 <Route path="/docs" element={<Docs />} />
                 <Route path="/docs/:page" element={<Docs />} />

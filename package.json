@@ -26,12 +26,14 @@
     "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^6.3.1",
     "circomlib": "^2.0.5",
+    "solc": "^0.8.28",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@fastify/cors": "^11.4.3",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/static": "^11.0.0",

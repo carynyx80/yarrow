@@ -13,6 +13,7 @@ import { notify, mintCancelToken, hashToken, normaliseTarget, addChannel, remove
 import { ApiError, bad, isAddr, isHash, lc, now, exclusive } from "./util";
 import { LIMITS, effectiveFastDelay, type GuardianChannel } from "../../../packages/shared/src/safe_v2";
 import { timingSafeEqual } from "node:crypto";
+import * as market from "./market";
 
 const S = params.safe;
 export const setupFee = () => BigInt(process.env.SAFE_SETUP_FEE_RAW ?? S.setupFeeUsdg.toString());
@@ -140,7 +141,16 @@ export async function ownerAction(kind: string, b: Signed & Record<string, unkno
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'pending',0,$9,$10,$11)`, [vault, id, lc(String(b.asset)), amount.toString(), lc(String(b.to)), t, unlockAt, expiresAt, tok.hash, tok.salt, fast]);
           const ev = await event(c, vault, "WithdrawalRequested", { requestId: id, asset: lc(String(b.asset)), amount: amount.toString(), to: lc(String(b.to)), unlockAt, expiresAt, fast });
           notify(ev);
-          return { requestId: id, unlockAt, expiresAt, fast, delay };
+          // Marketplace automation agents watching this Safe: cancel beats alert. They never move funds.
+          const agents = await market.onWithdrawalRequested(c, vault, v.owner, { asset: lc(String(b.asset)), amount, to: lc(String(b.to)), at: t });
+          for (const h of agents.alerts) notify(await event(c, vault, "AgentFlagged", { requestId: id, agent: h.agentId, agentName: h.name, rule: h.rule + 1 }));
+          if (agents.cancel) {
+            const h = agents.cancel;
+            await c.query("UPDATE vault_requests SET status='cancelled' WHERE vault=$1 AND request_id=$2", [vault, id]);
+            notify(await event(c, vault, "WithdrawalCancelled", { requestId: id, via: "agent", agent: h.agentId, agentName: h.name, rule: h.rule + 1 }));
+            return { requestId: id, unlockAt, expiresAt, fast, delay, cancelledBy: { agent: h.agentId, name: h.name, rule: h.rule + 1 } };
+          }
+          return { requestId: id, unlockAt, expiresAt, fast, delay, flaggedBy: agents.alerts.map((h) => ({ agent: h.agentId, name: h.name, rule: h.rule + 1 })) };
         };
         break;
       }
@@ -244,6 +254,28 @@ export async function ownerAction(kind: string, b: Signed & Record<string, unkno
           const ev = await event(c, vault, "GuardianChannelRemoved", { channel: r.channel, subscription: id });
           await finalNotice(c, id, ev); // the removed channel hears about its own removal
           notify(ev);
+          return { ok: true };
+        };
+        break;
+      }
+      case "agent_install": {
+        const agent = String(b.agent ?? "");
+        action = { action: "agent_install", vault, nonce, agent };
+        run = async () => {
+          const installId = await market.install(c, vault, v.owner, agent);
+          const a = (await c.query("SELECT name FROM market_agents WHERE id=$1", [agent])).rows[0];
+          notify(await event(c, vault, "AgentInstalled", { install: installId, agent, agentName: a.name }));
+          return { install: installId };
+        };
+        break;
+      }
+      case "agent_remove": {
+        const install = Number(b.install);
+        action = { action: "agent_remove", vault, nonce, install };
+        run = async () => {
+          if (!Number.isInteger(install)) throw bad("BAD_INPUT", "Install id is malformed.");
+          const agent = await market.uninstall(c, vault, install);
+          await event(c, vault, "AgentRemoved", { install, agent });
           return { ok: true };
         };
         break;

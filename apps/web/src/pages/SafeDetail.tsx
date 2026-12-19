@@ -10,6 +10,7 @@ import { fmtUnits, parseUnits, usd, humanDelay, localTime, short } from "../lib/
 import { ownerAction } from "../lib/safeOps";
 import { play } from "../lib/audio";
 import { GuardianCard } from "../components/SafeGuardian";
+import { AgentsCard } from "../components/SafeAgents";
 import { LimitsCard, DelayPreview, type LimitRow } from "../components/SafeLimits";
 
 export type VaultView = {
@@ -99,6 +100,7 @@ export default function SafeDetail() {
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7"><LimitsCard d={d} isOwner={isOwner} sign={w.signMessage} onChanged={() => { v.reload(); ev.reload(); }} /></div>
         <div className="lg:col-span-5"><GuardianCard vault={vault} isOwner={isOwner} sign={w.signMessage} onChanged={() => { v.reload(); ev.reload(); }} /></div>
+        <div className="lg:col-span-12"><AgentsCard vault={vault} isOwner={isOwner} sign={w.signMessage} onChanged={() => { v.reload(); ev.reload(); }} /></div>
       </div>
 
       {(d.pendingDelay || d.pendingOwner) && (

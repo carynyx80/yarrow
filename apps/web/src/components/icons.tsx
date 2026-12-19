@@ -2,6 +2,7 @@
 const P = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 const I = ({ d, className = "h-5 w-5" }: { d: string; className?: string }) => <svg viewBox="0 0 24 24" className={className} aria-hidden {...P}><path d={d} /></svg>;
 export const Icon = {
+  agents: (c?: string) => <I className={c} d="M12 3l2.2 4.5L19 8.2l-3.5 3.4.8 4.9L12 14.2l-4.3 2.3.8-4.9L5 8.2l4.8-.7zM5 20h14" />,
   home: (c?: string) => <I className={c} d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />,
   safe: (c?: string) => <I className={c} d="M4 5h16v14H4zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 9v-1M12 16v-1M15 12h1M8 12h1M4 19v1.5M20 19v1.5" />,
   cash: (c?: string) => <I className={c} d="M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 10v4M18 10v4" />,

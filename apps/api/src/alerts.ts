@@ -188,7 +188,7 @@ export function render(vault: string, kind: string, data: Record<string, any>, r
     }
     case "WithdrawalCancelled":
       return { ...base, cancelUrl: undefined, urgent: false, title: `Withdrawal #${data.requestId} cancelled`,
-        body: `${S}: request #${data.requestId} was cancelled${data.via === "alert_link" ? " from an alert link" : ""}.`, lines: [`Withdrawal #${data.requestId} on ${S} was cancelled${data.via === "alert_link" ? " using a one-tap link from an alert" : ""}.`] };
+        body: `${S}: request #${data.requestId} was cancelled${data.via === "alert_link" ? " from an alert link" : data.via === "agent" ? ` by the agent "${data.agentName}"` : ""}.`, lines: [`Withdrawal #${data.requestId} on ${S} was cancelled${data.via === "alert_link" ? " using a one-tap link from an alert" : ""}.`] };
     case "WithdrawalExpired":
       return { ...base, urgent: false, title: `Withdrawal #${data.requestId} expired`, body: `${S}: request #${data.requestId} was not executed in time and expired.`, lines: [`Withdrawal #${data.requestId} on ${S} expired without being executed.`] };
     case "DelayChangeProposed":
@@ -211,6 +211,12 @@ export function render(vault: string, kind: string, data: Record<string, any>, r
     case "GuardianChannelRemoved":
       return { ...base, urgent: true, title: `Alert channel removed (${data.channel})`, body: `${S}: a ${data.channel} alert channel was removed by the owner key. Not you? Freeze & sweep.`,
         lines: [`A ${data.channel} guardian alert channel was removed from ${S} with the owner key.`, `If you did not do this, the owner key may be compromised: freeze and sweep with your recovery words.`] };
+    case "AgentFlagged":
+      return { ...base, urgent: true, title: `Agent flagged withdrawal #${data.requestId}`, body: `${S}: "${data.agentName}" matched rule ${data.rule} on request #${data.requestId}. Not you? Cancel it now.`,
+        lines: [`The automation agent "${data.agentName}" flagged withdrawal #${data.requestId} on ${S} (rule ${data.rule}).`, `If you did not make this request, cancel it now.`] };
+    case "AgentInstalled":
+      return { ...base, urgent: true, title: `Agent added to your Safe`, body: `${S}: "${data.agentName}" now watches withdrawals. It can cancel or alert, never move funds.`,
+        lines: [`The automation agent "${data.agentName}" was added to ${S} with the owner key.`, `Agents can cancel withdrawal requests or send alerts. They cannot move funds.`] };
     case "GuardianTest":
       return { ...base, urgent: false, title: `${brand.name} test alert`, body: `${S}: guardian alerts reach this channel.`, lines: [`This is a test alert for ${S}. Alerts reach this channel.`] };
     default:

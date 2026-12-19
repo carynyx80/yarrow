@@ -5,6 +5,7 @@ import { PageHeader, Card, Button, Field, Input, Badge, Addr, TxLink, Empty, Err
 import { api, type ApiErr } from "../lib/api";
 import { useWallet, waitForTx } from "../lib/wallet";
 import { fmtUnits, localTime } from "../lib/format";
+import { RevenueContractCard, DelistCard } from "../components/OperatorMarket";
 
 type Payout = { id: number; kind: string; asset: string; amount: string; to_address: string; status: string; tx_hash: string | null; created_at: string; last_error: string | null; not_before: string | null; due?: boolean };
 const isDue = (p: Payout) => p.due ?? (!p.not_before || Date.parse(p.not_before) <= Date.now());
@@ -59,6 +60,8 @@ export default function Operator() {
         </form>
         <div className="mt-3"><ErrorState error={err} /></div>
       </Card>
+      <RevenueContractCard token={token} />
+      <DelistCard token={token} />
       {list && (open.length === 0 ? <Empty title={later.length ? "No payouts due yet." : "No payouts waiting."} /> : (
         <div className="space-y-2">{open.map((p) => { const a = assetByAddress(p.asset); return (
           <Card key={p.id}>

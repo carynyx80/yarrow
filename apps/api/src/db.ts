@@ -1,6 +1,7 @@
 import pg from "pg";
 import { SAFE_V2 } from "./migrations/safe_v2";
 import { CASH_V2 } from "./migrations/cash_v2";
+import { MARKET_V1 } from "./migrations/market_v1";
 pg.types.setTypeParser(20, (v) => Number(v)); // int8 counters
 export const db = new pg.Pool({
   connectionString: process.env.DATABASE_URL ?? "postgres://cairn:cairn@localhost:5432/cairn",
@@ -68,7 +69,7 @@ const MIGRATIONS: string[] = [
 ];
 
 /** Named migrations (feature modules). Each entry runs once, in order, keyed by its unique name. */
-const NAMED: { name: string; sql: string }[] = [...SAFE_V2, ...CASH_V2];
+const NAMED: { name: string; sql: string }[] = [...SAFE_V2, ...CASH_V2, ...MARKET_V1];
 
 export async function migrate() {
   await db.query(MIGRATIONS[0]);
