@@ -5,3 +5,4 @@ apps/web/dist
 .env
 *.log
 motion/out/
+motion/audio/*.wav
