@@ -127,7 +127,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {notice && (
           <div className="flex items-center gap-3 border-b border-line px-4 py-2 text-[13px] leading-5 text-muted sm:px-6">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-            <span className="min-w-0 flex-1 truncate" title={copy.modeBanner}>Custodial mode: deposits are held in the company wallet and tracked by {brand.name}'s ledger.</span>
+            <span className="min-w-0 flex-1 truncate" title={copy.modeBanner}><span className="sm:hidden">Custodial mode.</span><span className="hidden sm:inline">Custodial mode: deposits are held in the company wallet and tracked by {brand.name}'s ledger.</span></span>
             <Link to="/docs/trust" className="shrink-0 text-accent hover:underline">How custody works</Link>
             <button onClick={() => { localStorage.setItem("brand.modeNotice", "hidden"); setNotice(false); }} className="shrink-0 rounded-md px-1 text-faint hover:text-ink" aria-label="Dismiss notice">✕</button>
           </div>
