@@ -23,6 +23,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/snarkjs": "^0.7.9",
+    "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^6.3.1",
     "circomlib": "^2.0.5",
     "tailwindcss": "^4.3.5",
@@ -53,6 +54,7 @@
     "snarkjs": "^0.8.1",
     "tsx": "^4.23.16",
     "viem": "^2.58.14",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   }
 }

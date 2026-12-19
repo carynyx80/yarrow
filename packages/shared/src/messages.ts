@@ -10,11 +10,23 @@ export type OwnerAction =
   | { action: "cancel_delay"; vault: string; nonce: number }
   | { action: "propose_owner"; vault: string; nonce: number; newOwner: string }
   | { action: "execute_owner"; vault: string; nonce: number }
-  | { action: "set_alert"; vault: string; nonce: number; webhookUrl: string };
+  | { action: "set_alert"; vault: string; nonce: number; webhookUrl: string }
+  // Guardian alerts (channel: email | push | webhook; target: address, push endpoint or URL).
+  | { action: "guardian_subscribe"; vault: string; nonce: number; channel: string; target: string }
+  | { action: "guardian_unsubscribe"; vault: string; nonce: number; subscription: number }
+  | { action: "guardian_test"; vault: string; nonce: number }
+  // Spending limits. Lowering a limit or raising the fast delay applies now; the opposite becomes a proposal.
+  | { action: "set_limit"; vault: string; nonce: number; asset: string; limit: string }
+  | { action: "apply_limit"; vault: string; nonce: number; asset: string }
+  | { action: "cancel_limit"; vault: string; nonce: number; asset: string }
+  | { action: "set_fast_delay"; vault: string; nonce: number; fastDelay: number }
+  | { action: "apply_fast_delay"; vault: string; nonce: number }
+  | { action: "cancel_fast_delay"; vault: string; nonce: number };
 
+/** Backwards compatible: one "key: value" line per field in insertion order. Undefined fields are skipped so older actions sign the same text. */
 export function ownerMessage(a: OwnerAction, issuedAt: number, brandName: string): string {
   const lines = [`${brandName} Safe action`, `chain: 4663`];
-  for (const [k, v] of Object.entries(a)) lines.push(`${k}: ${String(v).toLowerCase()}`);
+  for (const [k, v] of Object.entries(a)) if (v !== undefined) lines.push(`${k}: ${String(v).toLowerCase()}`);
   lines.push(`issued: ${issuedAt}`);
   return lines.join("\n");
 }

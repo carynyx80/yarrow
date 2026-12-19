@@ -12,7 +12,7 @@ import * as pool from "./pool";
 import * as safe from "./safe";
 import * as stealth from "./stealth";
 import { listPayouts, confirmPayout, startPayoutLoop, autoPayout } from "./payouts";
-import { startWatcher, watcherStats, addSubscription } from "./alerts";
+import { startWatcher, watcherStats, channelsAvailable } from "./alerts";
 import { verifyChain } from "./ledger";
 import { register as registerSafeV2 } from "./routes/safe_v2";
 import { register as registerCashV2 } from "./routes/cash_v2";
@@ -82,11 +82,6 @@ app.post<{ Params: { kind: string } }>("/v1/safe/recovery/:kind", { config: { ra
   const k = r.params.kind;
   if (k !== "sweep" && k !== "rotate" && k !== "unfreeze") throw new ApiError(404, "NOT_FOUND", "Unknown recovery action.");
   return safe.recoveryAction(k, r.body as never);
-});
-app.put<{ Params: { v: string } }>("/v1/alerts/:v", strict, async (r) => {
-  await safe.getVault(r.params.v);
-  const url = String((r.body as { webhookUrl?: string })?.webhookUrl ?? "");
-  try { return { secret: await addSubscription(lc(r.params.v), url) }; } catch (e) { throw new ApiError(400, "BAD_WEBHOOK", (e as Error).message); }
 });
 
 // ---------- prices, proof, stats ----------
@@ -168,7 +163,7 @@ app.get("/healthz", async (_req, reply) => {
   return reply.status(ok ? 200 : 503).send(json({
     ok, db: dbOk, rpc: { endpoints: rpcUrls.length, block, lagSeconds: lag },
     payouts: { wallet: COMPANY_WALLET, auto: autoPayout, ethBalance: gas, lowGas: gas !== null && gas < 10n ** 15n },
-    watcher: w, alertChannels: { webhook: true, email: false, push: false },
+    watcher: w, alertChannels: channelsAvailable(),
     invariants: { reservesCoverLedger: solvent }, version: VERSION,
   }));
 });

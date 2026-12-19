@@ -15,12 +15,55 @@ export async function signOwner(signMessage: (m: string) => Promise<Hex>, a: Own
   return { issuedAt, signature };
 }
 
-/** Run an owner action: fetch the current nonce, sign, submit. */
-export async function ownerAction(signMessage: (m: string) => Promise<Hex>, vault: string, kind: string, action: string, fields: Record<string, unknown>) {
+/** Run an owner action: fetch the current nonce, sign, submit. `fields` are signed (order matters: it must match the
+ *  server's action object); `extra` is sent but not signed (e.g. push subscription keys). */
+export async function ownerAction<T = any>(signMessage: (m: string) => Promise<Hex>, vault: string, kind: string, action: string, fields: Record<string, unknown>, extra: Record<string, unknown> = {}): Promise<T> {
   const v = await api<{ ownerNonce: number }>(`/v1/safe/${vault}`);
   const a = { action, vault: vault.toLowerCase(), nonce: v.ownerNonce, ...fields } as OwnerAction;
   const sig = await signOwner(signMessage, a);
-  return api(`/v1/safe/action/${kind}`, { method: "POST", json: { vault, nonce: v.ownerNonce, ...fields, ...sig } });
+  return api<T>(`/v1/safe/action/${kind}`, { method: "POST", json: { vault, nonce: v.ownerNonce, ...fields, ...extra, ...sig } });
+}
+
+// ---------- guardian alerts ----------
+export type GuardianSub = { id: number; channel: "email" | "push" | "webhook"; label: string; createdAt: string; lastStatus: string | null; lastSentAt: string | null; endpointHash?: string };
+export type GuardianView = { channels: { email: boolean; push: boolean; webhook: boolean }; vapidPublicKey: string | null; subscriptions: GuardianSub[] };
+
+/** Mirror of the server's target normalisation, so the signed text matches what the server stores. */
+export function normaliseTarget(channel: string, target: string) {
+  const t = target.trim();
+  if (channel === "email") return t.toLowerCase();
+  try { return new URL(t).toString(); } catch { return t; }
+}
+export const pushSupported = () => typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const b64ToBytes = (b64: string) => {
+  const s = atob((b64 + "=".repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(s, (c) => c.charCodeAt(0));
+};
+/** Register /sw.js and subscribe this browser to push. Asks for notification permission. */
+export async function browserPushSubscription(vapidPublicKey: string) {
+  if (!pushSupported()) throw new Error("This browser does not support push notifications.");
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") throw new Error("Notifications are blocked for this site. Allow them in your browser settings.");
+  const reg = await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  const key = b64ToBytes(vapidPublicKey);
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) {
+    const cur = sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+    if (!cur || cur.length !== key.length || cur.some((b, i) => b !== key[i])) { await sub.unsubscribe(); sub = null; }
+  }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  const j = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
+  return { endpoint: j.endpoint, keys: j.keys };
+}
+/** sha256(endpoint) prefix of this browser's current push subscription, to mark "this browser" in the list. */
+export async function currentEndpointHash() {
+  if (!pushSupported()) return null;
+  const reg = await navigator.serviceWorker.getRegistration("/sw.js").catch(() => undefined);
+  const sub = await reg?.pushManager.getSubscription();
+  if (!sub) return null;
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sub.endpoint)));
+  return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
 }
 
 export type Bundle = Sealed & { kind: "recovery-bundle"; chainId: number; vault: string; epoch: number; root: string; nextLeaf: number };

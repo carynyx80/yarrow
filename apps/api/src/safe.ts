@@ -9,8 +9,10 @@ import { db, tx, type Q } from "./db";
 import { append } from "./ledger";
 import { verifyTaggedTransfer, CHAIN_ID } from "./chain";
 import { queuePayout } from "./payouts";
-import { notify } from "./alerts";
+import { notify, mintCancelToken, hashToken, normaliseTarget, addChannel, removeSubscription, finalNotice, activeChannelCount } from "./alerts";
 import { ApiError, bad, isAddr, isHash, lc, now, exclusive } from "./util";
+import { LIMITS, effectiveFastDelay, type GuardianChannel } from "../../../packages/shared/src/safe_v2";
+import { timingSafeEqual } from "node:crypto";
 
 const S = params.safe;
 export const setupFee = () => BigInt(process.env.SAFE_SETUP_FEE_RAW ?? S.setupFeeUsdg.toString());
@@ -47,6 +49,15 @@ async function credit(c: Q, vault: string, asset: string, delta: bigint) {
 async function reserved(c: Q, vault: string, asset: string) {
   const { rows } = await c.query("SELECT coalesce(sum(amount),0)::text AS s FROM vault_requests WHERE vault=$1 AND asset=$2 AND status='pending' AND expires_at > $3", [vault, lc(asset), now()]);
   return BigInt(rows[0].s);
+}
+
+/** Daily limit (null = none) and the amount of non-cancelled requests for `asset` in the rolling window. */
+async function limitState(c: Q, vault: string, asset: string, t: number) {
+  const [l, u] = await Promise.all([
+    c.query("SELECT daily_limit::text FROM vault_limits WHERE vault=$1 AND asset=$2", [vault, lc(asset)]),
+    c.query("SELECT coalesce(sum(amount),0)::text AS s FROM vault_requests WHERE vault=$1 AND asset=$2 AND status <> 'cancelled' AND requested_at > $3", [vault, lc(asset), t - LIMITS.windowSeconds]),
+  ]);
+  return { limit: l.rows[0]?.daily_limit != null ? BigInt(l.rows[0].daily_limit) : null, used24h: BigInt(u.rows[0].s) };
 }
 
 export async function create(b: { owner: string; userSalt: string; recoveryRoot: string; delay: number; setupTx?: string; issuedAt: number; signature: string }) {
@@ -119,11 +130,17 @@ export async function ownerAction(kind: string, b: Signed & Record<string, unkno
           const free = BigInt(bal.rows[0]?.amount ?? "0") - (await reserved(c, vault, String(b.asset)));
           if (amount > free) throw bad("INSUFFICIENT", "Not enough unreserved balance for that request.");
           const id = (await c.query("SELECT coalesce(max(request_id),0)+1 AS id FROM vault_requests WHERE vault=$1", [vault])).rows[0].id;
-          const unlockAt = t + v.delay, expiresAt = unlockAt + S.executionWindow;
-          await c.query("INSERT INTO vault_requests VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'pending',0)", [vault, id, lc(String(b.asset)), amount.toString(), lc(String(b.to)), t, unlockAt, expiresAt]);
-          const ev = await event(c, vault, "WithdrawalRequested", { requestId: id, asset: lc(String(b.asset)), amount: amount.toString(), to: lc(String(b.to)), unlockAt, expiresAt });
+          // Spending limit: within the rolling 24h limit -> fast delay, otherwise the Safe's normal delay.
+          const lim = await limitState(c, vault, String(b.asset), t);
+          const fast = lim.limit !== null && lim.used24h + amount <= lim.limit;
+          const delay = fast ? effectiveFastDelay(v.fast_delay, v.delay) : v.delay;
+          const unlockAt = t + delay, expiresAt = unlockAt + S.executionWindow;
+          const tok = mintCancelToken(vault, id);
+          await c.query(`INSERT INTO vault_requests (vault, request_id, asset, amount, to_address, requested_at, unlock_at, expires_at, status, reminded, cancel_token_hash, cancel_salt, fast)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'pending',0,$9,$10,$11)`, [vault, id, lc(String(b.asset)), amount.toString(), lc(String(b.to)), t, unlockAt, expiresAt, tok.hash, tok.salt, fast]);
+          const ev = await event(c, vault, "WithdrawalRequested", { requestId: id, asset: lc(String(b.asset)), amount: amount.toString(), to: lc(String(b.to)), unlockAt, expiresAt, fast });
           notify(ev);
-          return { requestId: id, unlockAt, expiresAt };
+          return { requestId: id, unlockAt, expiresAt, fast, delay };
         };
         break;
       }
@@ -206,6 +223,114 @@ export async function ownerAction(kind: string, b: Signed & Record<string, unkno
         };
         break;
       }
+      case "guardian_subscribe": {
+        const channel = String(b.channel) as GuardianChannel;
+        const target = normaliseTarget(channel, String(b.target ?? ""));
+        action = { action: "guardian_subscribe", vault, nonce, channel, target };
+        run = async () => {
+          const keys = b.keys as { p256dh?: string; auth?: string } | undefined;
+          const r = await addChannel(c, vault, channel, target, keys ? { p256dh: String(keys.p256dh ?? ""), auth: String(keys.auth ?? "") } : undefined);
+          await event(c, vault, "GuardianChannelAdded", { channel, subscription: r.id });
+          return { id: r.id, channel, ...(r.secret ? { secret: r.secret } : {}) };
+        };
+        break;
+      }
+      case "guardian_unsubscribe": {
+        const id = Number(b.subscription);
+        action = { action: "guardian_unsubscribe", vault, nonce, subscription: id };
+        run = async () => {
+          if (!Number.isInteger(id)) throw bad("BAD_INPUT", "Subscription id is malformed.");
+          const r = await removeSubscription(c, vault, id);
+          const ev = await event(c, vault, "GuardianChannelRemoved", { channel: r.channel, subscription: id });
+          await finalNotice(c, id, ev); // the removed channel hears about its own removal
+          notify(ev);
+          return { ok: true };
+        };
+        break;
+      }
+      case "guardian_test": {
+        action = { action: "guardian_test", vault, nonce };
+        run = async () => {
+          if (!(await activeChannelCount(c, vault))) throw bad("NO_CHANNELS", "Add an alert channel first.");
+          const ev = await event(c, vault, "GuardianTest", {});
+          notify(ev);
+          return { ok: true };
+        };
+        break;
+      }
+      case "set_limit": case "apply_limit": case "cancel_limit": {
+        if (!isAddr(b.asset)) throw bad("BAD_INPUT", "Asset is malformed.");
+        const asset = lc(String(b.asset));
+        const limitStr = kind === "set_limit" ? String(b.limit ?? "") : "";
+        if (kind === "set_limit" && !/^\d{1,60}$/.test(limitStr)) throw bad("BAD_LIMIT", "Limit must be a whole number of base units.");
+        action = (kind === "set_limit" ? { action: kind, vault, nonce, asset, limit: BigInt(limitStr).toString() } : { action: kind, vault, nonce, asset }) as OwnerAction;
+        run = async () => {
+          const a = assetByAddress(asset);
+          if (!a || isDenied(asset)) throw bad("ASSET_NOT_ALLOWED", "That asset is not allow-listed.");
+          const row = (await c.query("SELECT daily_limit::text, pending_limit::text, pending_limit_at FROM vault_limits WHERE vault=$1 AND asset=$2 FOR UPDATE", [vault, asset])).rows[0];
+          const current = row?.daily_limit != null ? BigInt(row.daily_limit) : 0n;
+          if (kind === "set_limit") {
+            const limit = BigInt(limitStr);
+            if (limit <= current) {
+              // Lowering (or removing, with 0) is always safe: applies now and drops any pending increase.
+              await c.query(`INSERT INTO vault_limits (vault, asset, daily_limit) VALUES ($1,$2,$3)
+                ON CONFLICT (vault, asset) DO UPDATE SET daily_limit=EXCLUDED.daily_limit, pending_limit=NULL, pending_limit_at=NULL`, [vault, asset, limit === 0n ? null : limit.toString()]);
+              await event(c, vault, "LimitChanged", { asset, limit: limit.toString() });
+              return { limit: limit.toString(), applied: true };
+            }
+            if (v.state !== "normal") throw bad("VaultFrozen", "This Safe is frozen.");
+            const at = t + Math.max(S.delayDecreaseWait, v.delay);
+            await c.query(`INSERT INTO vault_limits (vault, asset, daily_limit, pending_limit, pending_limit_at) VALUES ($1,$2,NULL,$3,$4)
+              ON CONFLICT (vault, asset) DO UPDATE SET pending_limit=EXCLUDED.pending_limit, pending_limit_at=EXCLUDED.pending_limit_at`, [vault, asset, limit.toString(), at]);
+            const ev = await event(c, vault, "LimitIncreaseProposed", { asset, limit: limit.toString(), effectiveAt: at });
+            notify(ev);
+            return { limit: limit.toString(), applied: false, effectiveAt: at };
+          }
+          if (row?.pending_limit == null) throw bad("NO_PROPOSAL", "No limit increase is pending for that asset.");
+          if (kind === "apply_limit") {
+            if (v.state !== "normal") throw bad("VaultFrozen", "This Safe is frozen.");
+            if (t < Number(row.pending_limit_at)) throw bad("TooEarly", "The waiting period has not passed.");
+            await c.query("UPDATE vault_limits SET daily_limit=pending_limit, pending_limit=NULL, pending_limit_at=NULL WHERE vault=$1 AND asset=$2", [vault, asset]);
+            await event(c, vault, "LimitChanged", { asset, limit: row.pending_limit });
+            return { limit: row.pending_limit, applied: true };
+          }
+          await c.query("UPDATE vault_limits SET pending_limit=NULL, pending_limit_at=NULL WHERE vault=$1 AND asset=$2", [vault, asset]);
+          await event(c, vault, "LimitIncreaseCancelled", { asset });
+          return { ok: true };
+        };
+        break;
+      }
+      case "set_fast_delay": case "apply_fast_delay": case "cancel_fast_delay": {
+        const fd = Number(b.fastDelay);
+        action = (kind === "set_fast_delay" ? { action: kind, vault, nonce, fastDelay: fd } : { action: kind, vault, nonce }) as OwnerAction;
+        run = async () => {
+          const current = (v.fast_delay as number | null) ?? LIMITS.defaultFastDelay;
+          if (kind === "set_fast_delay") {
+            if (!Number.isInteger(fd) || fd < LIMITS.minFastDelay || fd > LIMITS.maxFastDelay) throw bad("BAD_DELAY", "Fast delay must be between 10 minutes and 7 days.");
+            if (fd >= current) {
+              await c.query("UPDATE vaults SET fast_delay=$2, pending_fast_delay=NULL, pending_fast_delay_at=NULL WHERE id=$1", [vault, fd]);
+              await event(c, vault, "FastDelayChanged", { fastDelay: fd });
+              return { fastDelay: fd, applied: true };
+            }
+            if (v.state !== "normal") throw bad("VaultFrozen", "This Safe is frozen.");
+            const at = t + Math.max(S.delayDecreaseWait, v.delay);
+            await c.query("UPDATE vaults SET pending_fast_delay=$2, pending_fast_delay_at=$3 WHERE id=$1", [vault, fd, at]);
+            const ev = await event(c, vault, "FastDelayDecreaseProposed", { fastDelay: fd, effectiveAt: at });
+            notify(ev);
+            return { fastDelay: fd, applied: false, effectiveAt: at };
+          }
+          if (v.pending_fast_delay == null) throw bad("NO_PROPOSAL", "No fast delay change is pending.");
+          if (kind === "apply_fast_delay") {
+            if (v.state !== "normal") throw bad("VaultFrozen", "This Safe is frozen.");
+            if (t < Number(v.pending_fast_delay_at)) throw bad("TooEarly", "The waiting period has not passed.");
+            await c.query("UPDATE vaults SET fast_delay=pending_fast_delay WHERE id=$1", [vault]);
+          }
+          await c.query("UPDATE vaults SET pending_fast_delay=NULL, pending_fast_delay_at=NULL WHERE id=$1", [vault]);
+          await event(c, vault, kind === "apply_fast_delay" ? "FastDelayChanged" : "FastDelayChangeCancelled", kind === "apply_fast_delay" ? { fastDelay: v.pending_fast_delay } : {});
+          return { ok: true };
+        };
+        break;
+      }
       default:
         throw bad("BAD_ACTION", "Unknown action.");
     }
@@ -251,7 +376,9 @@ export async function recoveryAction(kind: "sweep" | "rotate" | "unfreeze", b: {
         const payoutId = await queuePayout(c, "safe.sweep", r.asset, BigInt(r.amount), lc(b.newRecipient), `${vault}:sweep:${nonce}`);
         moved.push({ asset: r.asset, amount: r.amount, payoutId });
       }
-      await c.query("UPDATE vaults SET state='frozen', action_nonce=action_nonce+1, sweep_recipient=$2, pending_owner=NULL, pending_owner_at=NULL WHERE id=$1", [vault, lc(b.newRecipient)]);
+      await c.query(`UPDATE vaults SET state='frozen', action_nonce=action_nonce+1, sweep_recipient=$2, pending_owner=NULL, pending_owner_at=NULL,
+        pending_delay=NULL, pending_delay_at=NULL, pending_fast_delay=NULL, pending_fast_delay_at=NULL WHERE id=$1`, [vault, lc(b.newRecipient)]);
+      await c.query("UPDATE vault_limits SET pending_limit=NULL, pending_limit_at=NULL WHERE vault=$1", [vault]);
       const ev = await event(c, vault, "EmergencySweep", { newRecipient: lc(b.newRecipient), leaf: b.leaf, epoch, cancelled: cancelled.rows.map((r) => r.request_id), moved });
       notify(ev);
       return { moved, cancelled: cancelled.rowCount };
@@ -282,13 +409,17 @@ export async function getVault(id: string) {
   if (!isAddr(id)) throw bad("BAD_INPUT", "Vault address is malformed.");
   const vault = lc(id);
   const v = await loadVault(db, vault);
-  const [bals, reqs, leaves, alerts] = await Promise.all([
-    db.query("SELECT asset, amount::text FROM vault_balances WHERE vault=$1 ORDER BY asset", [vault]),
-    db.query("SELECT request_id, asset, amount::text, to_address, requested_at, unlock_at, expires_at, status FROM vault_requests WHERE vault=$1 ORDER BY request_id DESC LIMIT 50", [vault]),
-    db.query("SELECT leaf FROM used_leaves WHERE vault=$1 AND epoch=$2 ORDER BY leaf", [vault, v.recovery_epoch]),
-    db.query("SELECT count(*)::int AS n FROM alert_subs WHERE vault=$1", [vault]),
-  ]);
   const t = now();
+  const [bals, reqs, leaves, alerts, lims, used] = await Promise.all([
+    db.query("SELECT asset, amount::text FROM vault_balances WHERE vault=$1 ORDER BY asset", [vault]),
+    db.query("SELECT request_id, asset, amount::text, to_address, requested_at, unlock_at, expires_at, status, fast, cancel_used_at FROM vault_requests WHERE vault=$1 ORDER BY request_id DESC LIMIT 50", [vault]),
+    db.query("SELECT leaf FROM used_leaves WHERE vault=$1 AND epoch=$2 ORDER BY leaf", [vault, v.recovery_epoch]),
+    db.query("SELECT count(*)::int AS n FROM alert_subs WHERE vault=$1 AND removed_at IS NULL", [vault]),
+    db.query("SELECT asset, daily_limit::text, pending_limit::text, pending_limit_at FROM vault_limits WHERE vault=$1", [vault]),
+    db.query("SELECT asset, coalesce(sum(amount),0)::text AS s FROM vault_requests WHERE vault=$1 AND status <> 'cancelled' AND requested_at > $2 GROUP BY asset", [vault, t - LIMITS.windowSeconds]),
+  ]);
+  const usedBy = new Map(used.rows.map((r) => [r.asset as string, r.s as string]));
+  const limitAssets = [...new Set([...bals.rows.map((r) => r.asset as string), ...lims.rows.map((r) => r.asset as string)])].sort();
   return {
     vault, owner: v.owner, state: v.state, delay: v.delay, executionWindow: S.executionWindow,
     recovery: { root: v.recovery_root, epoch: v.recovery_epoch, usedLeaves: leaves.rows.map((r) => r.leaf), leaves: S.recoveryLeaves },
@@ -298,9 +429,17 @@ export async function getVault(id: string) {
     sweepRecipient: v.sweep_recipient,
     assets: (await assetList(db, vault)),
     balances: bals.rows,
-    requests: reqs.rows.map((r) => ({ ...r, requested_at: Number(r.requested_at), unlock_at: Number(r.unlock_at), expires_at: Number(r.expires_at),
+    requests: reqs.rows.map(({ cancel_used_at, ...r }) => ({ ...r, cancelledViaLink: cancel_used_at != null, requested_at: Number(r.requested_at), unlock_at: Number(r.unlock_at), expires_at: Number(r.expires_at),
       status: r.status === "pending" && t > Number(r.expires_at) ? "expired" : r.status })),
     alertSubscriptions: alerts.rows[0].n,
+    fastDelay: (v.fast_delay as number | null) ?? LIMITS.defaultFastDelay,
+    effectiveFastDelay: effectiveFastDelay(v.fast_delay, v.delay),
+    pendingFastDelay: v.pending_fast_delay != null ? { fastDelay: v.pending_fast_delay, effectiveAt: Number(v.pending_fast_delay_at) } : null,
+    limits: limitAssets.map((asset) => {
+      const l = lims.rows.find((r) => r.asset === asset);
+      return { asset, limit: (l?.daily_limit as string | null) ?? null, used24h: usedBy.get(asset) ?? "0",
+        pending: l?.pending_limit != null ? { limit: l.pending_limit as string, effectiveAt: Number(l.pending_limit_at) } : null };
+    }),
     createdAt: v.created_at,
   };
 }
@@ -316,3 +455,41 @@ export async function vaultsOf(owner: string) {
 }
 export const allowedAssets = () => assets.filter((a) => !isDenied(a.address));
 export { NATIVE };
+
+// ---------- one-tap cancel (token from an alert) ----------
+const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
+const linkInvalid = () => new ApiError(403, "LINK_INVALID", "This cancel link is not valid for that request.");
+function tokenMatches(token: unknown, storedHash: string | null) {
+  if (typeof token !== "string" || !TOKEN_RE.test(token) || !storedHash) return false;
+  const a = Buffer.from(hashToken(token), "hex"), b = Buffer.from(storedHash, "hex");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+const reqStatus = (r: { status: string; expires_at: string | number }, t: number) => (r.status === "pending" && t > Number(r.expires_at) ? "expired" : r.status);
+
+/** Read a request for the cancel page. Requests are public on the Safe page; this also says whether the link is valid. */
+export async function cancelInfo(vaultId: string, requestId: number, token: unknown) {
+  if (!isAddr(vaultId) || !Number.isInteger(requestId)) throw bad("BAD_INPUT", "Malformed link.");
+  const vault = lc(vaultId);
+  const r = (await db.query("SELECT request_id, asset, amount::text, to_address, requested_at, unlock_at, expires_at, status, fast, cancel_token_hash, cancel_used_at FROM vault_requests WHERE vault=$1 AND request_id=$2", [vault, requestId])).rows[0];
+  if (!r || !tokenMatches(token, r.cancel_token_hash)) throw linkInvalid();
+  const v = (await db.query("SELECT state FROM vaults WHERE id=$1", [vault])).rows[0];
+  return { vault, requestId, asset: r.asset, amount: r.amount, to: r.to_address, requestedAt: Number(r.requested_at), unlockAt: Number(r.unlock_at),
+    expiresAt: Number(r.expires_at), fast: r.fast, status: reqStatus(r, now()), cancelledViaLink: r.cancel_used_at != null, vaultState: v?.state ?? "normal" };
+}
+
+/** Cancel exactly one pending request with its single-use token. Idempotent: a repeat reports the request's current state. */
+export async function cancelWithToken(vaultId: string, requestId: number, token: unknown) {
+  if (!isAddr(vaultId) || !Number.isInteger(requestId)) throw bad("BAD_INPUT", "Malformed link.");
+  const vault = lc(vaultId);
+  return exclusive(() => tx(async (c) => {
+    const r = (await c.query("SELECT status, expires_at, cancel_token_hash, cancel_used_at FROM vault_requests WHERE vault=$1 AND request_id=$2 FOR UPDATE", [vault, requestId])).rows[0];
+    if (!r || !tokenMatches(token, r.cancel_token_hash)) throw linkInvalid();
+    const t = now();
+    const st = reqStatus(r, t);
+    if (st !== "pending") return { status: st, already: true, cancelledViaLink: r.cancel_used_at != null };
+    await c.query("UPDATE vault_requests SET status='cancelled', cancel_used_at=$3 WHERE vault=$1 AND request_id=$2", [vault, requestId, t]);
+    const ev = await event(c, vault, "WithdrawalCancelled", { requestId, via: "alert_link" });
+    notify(ev);
+    return { status: "cancelled", already: false, cancelledViaLink: true };
+  }));
+}
