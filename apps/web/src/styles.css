@@ -56,9 +56,11 @@ h1, h2, h3 { text-wrap: balance; }
 .stone { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-1); }
 .stone-lift { transition: transform 180ms var(--ease-stone), border-color 180ms var(--ease-stone); }
 .stone-lift:hover { transform: translateY(-1px); border-color: var(--lineStrong); }
+@layer components {
 .grain { position: relative; isolation: isolate; }
 .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: .025;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+}
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .shimmer { background: linear-gradient(90deg, var(--raised) 0%, var(--overlay) 50%, var(--raised) 100%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; border-radius: 8px; }
 @keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
