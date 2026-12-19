@@ -1,0 +1,11 @@
+node_modules
+circuits/build
+circuits/ceremony
+apps/web/dist
+.env
+*.log
+motion/out/
+motion/audio/*.wav
+public/story/*
+!public/story/yarrow-720p.mp4
+!public/story/poster.jpg

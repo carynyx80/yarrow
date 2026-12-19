@@ -1,0 +1,18 @@
+[
+ {"t": 22.35, "type": "swish"},
+ {"t": 22.9, "type": "digital", "len": 1.6},
+ {"t": 23.4, "type": "swish"},
+ {"t": 24.5, "type": "pop", "pitch": 7},
+ {"t": 24.85, "type": "whoosh_small"},
+ {"t": 25.5, "type": "thud"},
+ {"t": 25.6, "type": "tick"},
+ {"t": 25.9, "type": "swish"},
+ {"t": 26.0, "type": "success"},
+ {"t": 26.5, "type": "rise", "len": 0.5},
+ {"t": 27.0, "type": "coin"},
+ {"t": 27.3, "type": "blip", "pitch": 0},
+ {"t": 27.6, "type": "blip", "pitch": 5},
+ {"t": 28.0, "type": "glitch"},
+ {"t": 28.25, "type": "pop", "pitch": -3},
+ {"t": 29.45, "type": "whoosh", "len": 0.55}
+]

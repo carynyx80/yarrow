@@ -1,0 +1,1 @@
+[{"t": 0.05, "type": "sweep", "len": 1.4}, {"t": 0.5, "type": "bloom", "len": 1.6}, {"t": 2.0, "type": "shimmer", "len": 0.8}, {"t": 2.5, "type": "impact"}, {"t": 3.3, "type": "whoosh_small"}, {"t": 5.45, "type": "whoosh", "len": 0.6}]

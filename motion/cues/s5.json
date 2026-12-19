@@ -1,0 +1,19 @@
+[
+ {"t": 30.5, "type": "swish"},
+ {"t": 31.4, "type": "soft_hit"},
+ {"t": 32.0, "type": "glitch"},
+ {"t": 32.45, "type": "whoosh_small"},
+ {"t": 33.0, "type": "lock"},
+ {"t": 33.0, "type": "riser", "len": 2.9},
+ {"t": 33.5, "type": "notify"},
+ {"t": 33.8, "type": "pop", "pitch": 0},
+ {"t": 34.1, "type": "pop", "pitch": 3},
+ {"t": 34.5, "type": "clock"},
+ {"t": 35.0, "type": "clock"},
+ {"t": 35.5, "type": "clock"},
+ {"t": 36.0, "type": "cancel"},
+ {"t": 36.2, "type": "stamp"},
+ {"t": 36.6, "type": "success"},
+ {"t": 37.0, "type": "whoosh_small"},
+ {"t": 39.45, "type": "whoosh", "len": 0.55}
+]

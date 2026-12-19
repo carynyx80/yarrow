@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Yarrow film</title>
+<style>
+  @font-face { font-family: "Plus Jakarta Sans"; src: url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: "JetBrains Mono"; src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 800; }
+  html, body { margin: 0; background: #070708; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #070708; color: #FFFFFF; -webkit-font-smoothing: antialiased; font-family: "Plus Jakarta Sans", sans-serif; }
+  .scene { position: absolute; inset: 0; display: none; }
+  #glow { position: absolute; inset: 0; pointer-events: none; }
+  #gridbg { position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size: 64px 64px; -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%); }
+  #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); }
+  #grain { position: absolute; inset: -64px; pointer-events: none; opacity: .035; mix-blend-mode: screen; }
+  #chapter { position: absolute; left: 96px; bottom: 60px; font: 600 20px 'Plus Jakarta Sans', sans-serif; color: #6B6B70; white-space: nowrap; display: flex; gap: 14px; align-items: center; }
+  #chapter b { color: #FF6363; font: 600 18px 'JetBrains Mono', monospace; }
+  #bar { position: absolute; left: 96px; right: 96px; bottom: 44px; height: 2px; background: #1F1F23; border-radius: 2px; }
+  #bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #E5484D, #FF8585); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="glassFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A1A1D" stop-opacity=".92"/><stop offset="1" stop-color="#0E0E10" stop-opacity=".92"/></linearGradient>
+      <linearGradient id="glassStroke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".05"/></linearGradient>
+      <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6363" stop-opacity="0"/><stop offset=".45" stop-color="#FF6363" stop-opacity=".55"/><stop offset="1" stop-color="#FF6363" stop-opacity="0"/></linearGradient>
+      <radialGradient id="coralFade"><stop offset="0" stop-color="#FF6363" stop-opacity=".35"/><stop offset="1" stop-color="#FF6363" stop-opacity="0"/></radialGradient>
+    </defs>
+  </svg>
+  <div id="glow"></div>
+  <div id="gridbg"></div>
+  <div id="scenes"></div>
+  <div id="chapter"></div>
+  <div id="bar"><i></i></div>
+  <div id="vignette"></div>
+  <canvas id="grain" width="512" height="512"></canvas>
+</div>
+<script type="module" src="./film.js"></script>
+</body>
+</html>
