@@ -8,9 +8,9 @@ import { CHAIN } from "../lib/wallet";
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger" | "outline"; size?: "md" | "lg" | "sm"; busy?: boolean };
 export function Button({ variant = "primary", size = "md", busy, className = "", children, onClick, disabled, ...p }: BtnProps) {
   const v = {
-    primary: "bg-accent text-accent-ink hover:bg-accent-strong",
+    primary: "bg-ink text-bg shadow-[0_1px_0_rgba(255,255,255,.4)_inset,0_6px_20px_rgba(0,0,0,.35)] hover:bg-ink/90",
     outline: "border border-accent text-accent hover:bg-accent/10",
-    ghost: "border border-line text-ink hover:border-line-strong hover:bg-raised",
+    ghost: "border border-ink/10 bg-ink/[.04] text-ink hover:border-ink/20 hover:bg-ink/[.08]",
     danger: "bg-danger text-white hover:brightness-110",
   }[variant];
   const s = { sm: "h-9 px-3 text-[13px]", md: "h-11 px-4 text-[14px]", lg: "h-13 px-6 text-[15px]" }[size];
@@ -25,7 +25,7 @@ export function Button({ variant = "primary", size = "md", busy, className = "",
 }
 
 export const Card = ({ children, className = "", lift }: { children: ReactNode; className?: string; lift?: boolean }) =>
-  <div className={`stone grain p-5 sm:p-6 ${lift ? "stone-lift" : ""} ${className}`}>{children}</div>;
+  <div className={`stone p-5 sm:p-6 ${lift ? "stone-lift" : ""} ${className}`}>{children}</div>;
 export const Eyebrow = ({ children }: { children: ReactNode }) => <div className="eyebrow">{children}</div>;
 
 export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: string; title: ReactNode; children?: ReactNode; actions?: ReactNode }) {

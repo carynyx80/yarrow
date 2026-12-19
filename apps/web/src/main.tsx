@@ -1,8 +1,6 @@
 import { StrictMode, Suspense, lazy, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
@@ -12,6 +10,7 @@ import { WalletProvider } from "./lib/wallet";
 import { ToastProvider, LoadingRows } from "./components/ui";
 import { Shell } from "./components/Shell";
 import { Intro } from "./components/Intro";
+import { PaletteProvider } from "./components/CommandPalette";
 import Home from "./pages/Home";
 import Landing from "./pages/Landing";
 import NotFound from "./pages/NotFound";
@@ -44,7 +43,7 @@ function App() {
     <WalletProvider>
       <ToastProvider>
         {intro && <Intro onDone={() => setIntro(false)} />}
-        <BrowserRouter>
+        <BrowserRouter><PaletteProvider>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/how-it-works" element={<Suspense fallback={null}><HowItWorks /></Suspense>} />
@@ -72,7 +71,7 @@ function App() {
                 <Route path="*" element={<NotFound />} />
               </Route>
           </Routes>
-        </BrowserRouter>
+        </PaletteProvider></BrowserRouter>
       </ToastProvider>
     </WalletProvider>
   );

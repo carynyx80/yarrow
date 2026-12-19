@@ -17,44 +17,52 @@
   --color-warn: var(--warn);
   --color-danger: var(--danger);
   --color-info: var(--info);
-  --font-display: "Instrument Serif", "Times New Roman", serif;
+  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
   --font-ui: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --radius-sm: 10px;
-  --radius-md: 14px;
+  --radius-md: 16px;
   --radius-lg: 20px;
   --ease-stone: cubic-bezier(.2,.8,.2,1);
 }
 
 :root {
-  --shadow-1: 0 1px 0 rgba(255,255,255,.03) inset, 0 1px 2px rgba(0,0,0,.4);
-  --shadow-2: 0 12px 40px rgba(0,0,0,.45);
+  --shadow-1: 0 1px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(255,255,255,.02), 0 2px 8px rgba(0,0,0,.5);
+  --shadow-2: 0 24px 80px rgba(0,0,0,.6);
+  --glass: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
   color-scheme: dark;
 }
-:root[data-theme="light"] { --shadow-1: 0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(20,20,20,.08); --shadow-2: 0 12px 40px rgba(20,20,20,.12); color-scheme: light; }
+:root[data-theme="light"] { --shadow-1: 0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(20,20,20,.08); --shadow-2: 0 12px 40px rgba(20,20,20,.12); --glass: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.7)); color-scheme: light; }
 
 html, body { background: var(--bg); color: var(--text); }
 body { font-family: var(--font-ui); font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 h1, h2, h3 { text-wrap: balance; }
 p, li, dd { text-wrap: pretty; }
-.display-xl { font-family: var(--font-display); font-weight: 400; font-size: 52px; line-height: 52px; letter-spacing: -0.02em; margin-left: -0.04em; }
-.display-l { font-family: var(--font-display); font-weight: 400; font-size: 38px; line-height: 40px; letter-spacing: -0.015em; margin-left: -0.04em; }
-.display-m { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 32px; letter-spacing: -0.01em; }
-@media (min-width: 1280px) {
-  .display-xl { font-size: 96px; line-height: 92px; }
-  .display-l { font-size: 56px; line-height: 58px; }
-  .display-m { font-size: 36px; line-height: 40px; }
+.display-xl { font-family: var(--font-display); font-weight: 600; font-size: 46px; line-height: 50px; letter-spacing: -0.04em; }
+.display-l { font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 38px; letter-spacing: -0.035em; }
+.display-m { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 28px; letter-spacing: -0.025em; }
+@media (min-width: 1024px) {
+  .display-xl { font-size: 72px; line-height: 76px; }
+  .display-l { font-size: 46px; line-height: 52px; }
+  .display-m { font-size: 24px; line-height: 30px; }
 }
+.text-grad { background: linear-gradient(180deg, var(--text) 30%, color-mix(in oklab, var(--text) 55%, transparent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .num-hero { font-family: var(--font-mono); font-weight: 500; font-size: 32px; line-height: 36px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "zero" 1; }
 @media (min-width: 1280px) { .num-hero { font-size: 44px; line-height: 48px; } }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "zero" 1; font-size: 13px; line-height: 20px; font-weight: 450; }
 .mono-s { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "zero" 1; font-size: 11px; line-height: 16px; letter-spacing: .01em; }
-.eyebrow { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--textMuted); }
+.eyebrow { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
 .label { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .01em; }
 .body-l { font-size: 16px; line-height: 26px; }
 @media (min-width: 1280px) { .body-l { font-size: 17px; line-height: 28px; } }
 .measure { max-width: 68ch; }
-.stone { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-1); }
+.stone { background: var(--glass), var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-1); }
+.glass { background: color-mix(in oklab, var(--surface) 72%, transparent); border: 1px solid color-mix(in oklab, var(--text) 9%, transparent); box-shadow: 0 1px 0 rgba(255,255,255,.07) inset, var(--shadow-2); backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%); }
+.kbd { display: inline-flex; min-width: 22px; height: 22px; align-items: center; justify-content: center; padding: 0 6px; border-radius: 6px; font: 500 12px/1 var(--font-ui); color: var(--textMuted);
+  background: linear-gradient(180deg, var(--overlay), var(--raised)); border: 1px solid var(--lineStrong); box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 1px 0 rgba(0,0,0,.6); }
+.keycap { display: inline-flex; width: 64px; height: 64px; align-items: center; justify-content: center; border-radius: 14px; font: 600 24px/1 var(--font-ui); color: var(--text);
+  background: linear-gradient(180deg, #2a2a2f, #17171a); border: 1px solid #34343a; box-shadow: 0 2px 0 rgba(255,255,255,.08) inset, 0 -3px 0 rgba(0,0,0,.45) inset, 0 8px 0 #0b0b0d, 0 14px 30px rgba(0,0,0,.6); }
+.grid-bg { background-image: linear-gradient(color-mix(in oklab, var(--text) 4%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--text) 4%, transparent) 1px, transparent 1px); background-size: 48px 48px; }
 .stone-lift { transition: transform 180ms var(--ease-stone), border-color 180ms var(--ease-stone); }
 .stone-lift:hover { transform: translateY(-1px); border-color: var(--lineStrong); }
 @layer components {
@@ -69,3 +77,6 @@ p, li, dd { text-wrap: pretty; }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 input, textarea, select { font: inherit; color: inherit; }
 ::selection { background: var(--accent); color: var(--accentInk); }
+.beam { animation: beam 6s ease-in-out infinite; }
+@keyframes beam { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+@media (prefers-reduced-motion: reduce) { .beam { animation: none; } }
