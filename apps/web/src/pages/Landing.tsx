@@ -8,6 +8,7 @@ import { PublicLayout } from "../components/PublicLayout";
 import { Button, Copy } from "../components/ui";
 import { HeroArt, PoolArt, SafeDelayArt, RecoveryArt, ReservesArt, WithdrawArt } from "../components/illustrations";
 import { useApi } from "../lib/api";
+import { ScrollStory } from "../components/ScrollStory";
 
 type Stats = { shieldedDeposits: number; shieldedWithdrawals: number; safes: number; emergencySweeps: number };
 
@@ -54,6 +55,9 @@ export default function Landing() {
         </div>
         <p className="mx-auto max-w-[1200px] px-4 pb-6 text-[12px] text-faint sm:px-6 lg:px-10">Counts read live from the ledger.</p>
       </section>
+
+      {/* scroll-driven film */}
+      <ScrollStory />
 
       {/* two products */}
       <section className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 lg:px-10">

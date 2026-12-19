@@ -191,7 +191,7 @@ app.addHook("onSend", async (_req, reply, payload) => {
   reply.header("strict-transport-security", "max-age=31536000; includeSubDomains");
   reply.header("permissions-policy", "camera=(self), microphone=(), geolocation=()");
   reply.header("content-security-policy",
-    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://rpc.mainnet.chain.robinhood.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://rpc.mainnet.chain.robinhood.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'self'");
   return payload;
 });
 
