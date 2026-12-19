@@ -11,14 +11,14 @@ describe("note string", () => {
   it("round trips", () => {
     const n = newNote(4663, "0x54d6a3c2ced47946cd7659c9adc28e6239370d16", 3);
     n.leafIndex = 42;
-    const s = encodeNote(n, "cairn");
-    expect(s.startsWith("cairnnote-v1-")).toBe(true);
-    expect(decodeNote(s, ["cairn"])).toEqual(n);
+    const s = encodeNote(n, "yarrow");
+    expect(s.startsWith("yarrownote-v1-")).toBe(true);
+    expect(decodeNote(s, ["yarrow"])).toEqual(n);
   });
   it("rejects typos", () => {
-    const s = encodeNote(newNote(4663, "0x54d6a3c2ced47946cd7659c9adc28e6239370d16", 1), "cairn");
+    const s = encodeNote(newNote(4663, "0x54d6a3c2ced47946cd7659c9adc28e6239370d16", 1), "yarrow");
     const t = s.slice(0, -3) + (s.at(-3) === "a" ? "b" : "a") + s.slice(-2);
-    expect(() => decodeNote(t, ["cairn"])).toThrow();
+    expect(() => decodeNote(t, ["yarrow"])).toThrow();
   });
 });
 
@@ -39,7 +39,7 @@ describe("merkle tree", () => {
 describe("stealth", () => {
   it("recipient finds and can spend", () => {
     const k = newStealthKeys();
-    const meta = metaAddress(k, "cairn");
+    const meta = metaAddress(k, "yarrow");
     const g = generateStealth(meta);
     const p = checkAnnouncement(k, g.ephemeralPubKey, g.viewTag, g.stealthAddress)!;
     expect(p).not.toBeNull();

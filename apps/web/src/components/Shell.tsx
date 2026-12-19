@@ -8,7 +8,7 @@ import { Icon } from "./icons";
 import { Button, Drawer, Badge } from "./ui";
 import { useWallet } from "../lib/wallet";
 import { short } from "../lib/format";
-import { isMuted, setMuted, play } from "../lib/audio";
+import { play } from "../lib/audio";
 import { getTheme, setTheme, type ThemePref } from "../lib/settings";
 import * as local from "../lib/vault";
 import { useApi } from "../lib/api";
@@ -67,10 +67,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const unlocked = useNotesLock();
   const reduce = useReducedMotion();
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem("brand.sidebar") === "1");
-  const [muted, setM] = useState(isMuted());
   const [theme, setT] = useState<ThemePref>(getTheme());
   const [more, setMore] = useState(false);
   const health = useApi<{ ok: boolean }>("/healthz", 60_000);
+  const [notice, setNotice] = useState(() => localStorage.getItem("brand.modeNotice") !== "hidden");
   const title = TITLES.find(([r]) => r.test(loc.pathname))?.[1] ?? brand.name;
 
   useEffect(() => { document.title = `${title} · ${brand.name}`; }, [title]);
@@ -101,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {NAV.map((n) => <div key={n.to} className="contents">{collapsed ? navItem(n, true) : <><div className="hidden lg:block">{navItem(n, false)}</div><div className="lg:hidden">{navItem(n, true)}</div></>}</div>)}
         </nav>
         <div className={`space-y-2 border-t border-line p-3 ${collapsed ? "items-center" : ""}`}>
-          {!collapsed && <div className="hidden flex-wrap gap-1.5 px-1 lg:flex"><Badge tone="info">Chain 4663</Badge><Badge tone="warn">{brand.audit.reportUrl ? "Audited" : "Unaudited"}</Badge></div>}
+          {!collapsed && <div className="hidden flex-wrap gap-1.5 px-1 lg:flex"><Badge tone="info">Chain 4663</Badge><Badge>Custodial</Badge><Badge tone="warn">{brand.audit.reportUrl ? "Audited" : "Unaudited"}</Badge></div>}
           <button onClick={() => setCollapsed(!collapsed)} className="hidden h-9 w-full items-center justify-center gap-2 rounded-[10px] text-muted hover:text-ink lg:flex" title="Toggle sidebar ( [ )">
             {Icon.rail("h-5 w-5")}{!collapsed && <span className="text-[13px]">Collapse</span>}
           </button>
@@ -112,7 +112,6 @@ export function Shell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-bg/80 px-4 backdrop-blur-[16px] sm:px-6">
           <Link to="/" className="md:hidden"><Mark size={26} /></Link>
           <div className="min-w-0 flex-1 truncate text-[18px] font-semibold leading-[26px]">{title}</div>
-          <button className="flex h-11 w-11 items-center justify-center rounded-[10px] text-muted hover:text-ink" onClick={() => { setMuted(!muted); setM(!muted); }} aria-label={muted ? "Unmute sounds" : "Mute sounds"} title={muted ? "Sound off" : "Sound on"}>{muted ? Icon.mute() : Icon.sound()}</button>
           <button className="flex h-11 w-11 items-center justify-center rounded-[10px] text-muted hover:text-ink" onClick={cycleTheme} aria-label={`Theme: ${theme}`} title={`Theme: ${theme}`}>{theme === "light" ? Icon.sun() : theme === "dark" ? Icon.moon() : <span className="mono-s">AUTO</span>}</button>
           <button className="hidden h-11 w-11 items-center justify-center rounded-[10px] text-muted hover:text-ink sm:flex" onClick={() => { if (unlocked) { local.lock(); play("lock"); } }} aria-label={unlocked ? "Lock notes now" : "Notes locked"} title={unlocked ? "Lock notes now" : "Notes locked"}>{unlocked ? Icon.unlock() : Icon.lock()}</button>
           <WalletPill />
@@ -124,8 +123,15 @@ export function Shell({ children }: { children: ReactNode }) {
             <Button size="sm" variant="outline" onClick={() => w.switchChain()}>Switch to Robinhood Chain</Button>
           </div>
         )}
-        {health.error && <div className="border-b border-warn/40 bg-warn/10 px-4 py-2 text-[13px] text-warn sm:px-6" role="status">Live updates paused. The server is not responding; on-chain reads still work.</div>}
-        <div className="border-b border-line bg-surface/60 px-4 py-2 text-[13px] leading-5 text-muted sm:px-6">{copy.modeBanner} <Link to="/docs/trust" className="text-accent underline underline-offset-4">Trust</Link></div>
+        {health.error?.code === "OFFLINE" && <div className="border-b border-warn/40 bg-warn/10 px-4 py-2 text-[13px] text-warn sm:px-6" role="status">Live updates paused. The server is not responding; on-chain reads still work.</div>}
+        {notice && (
+          <div className="flex items-center gap-3 border-b border-line px-4 py-2 text-[13px] leading-5 text-muted sm:px-6">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+            <span className="min-w-0 flex-1 truncate" title={copy.modeBanner}>Custodial mode: deposits are held in the company wallet and tracked by {brand.name}'s ledger.</span>
+            <Link to="/docs/trust" className="shrink-0 text-accent hover:underline">How custody works</Link>
+            <button onClick={() => { localStorage.setItem("brand.modeNotice", "hidden"); setNotice(false); }} className="shrink-0 rounded-md px-1 text-faint hover:text-ink" aria-label="Dismiss notice">✕</button>
+          </div>
+        )}
 
         <AnimatePresence mode="wait">
           <motion.main key={loc.pathname} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0 }}

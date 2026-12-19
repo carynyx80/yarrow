@@ -1,6 +1,6 @@
-# Cairn
+# Yarrow
 
-Private cash and a delayed-withdrawal Safe for Robinhood Chain (chain id 4663).
+Private cash and a delayed-withdrawal Safe for Robinhood Chain (chain id 4663). Live at https://www.yarrow.ink.
 
 **This build runs off-chain and is custodial.** No contracts are deployed. State lives in
 an operator ledger (Postgres). Deposits are real on-chain transfers to the company wallet
@@ -46,6 +46,14 @@ npm test                              # needs a cairn_test database
 | `SITE_URL` | Public URL used in alert links |
 | `SAFE_SETUP_FEE_RAW` | Optional override of the Safe setup fee (USDG base units) |
 
+## Naming
+
+The project was first built as "Cairn" and renamed to Yarrow. User-facing names come from `brand.ts`.
+A few internal protocol constants keep the original string on purpose, because changing them would change
+signatures and test vectors: the WOTS+ domain tags (`cairn/pq/v1/...`), the empty-leaf seed (`cairn-empty`),
+the calldata tags (`ca1f000x`) and the browser storage name (`cairn-local`). Old `cairnnote-v1-` notes and
+`.cairnbundle` / `.cairnbackup` files are still accepted.
+
 ## Trusted setup
 
 The Hermez ptau was unreachable from the build environment, so the operator ran its own
@@ -54,4 +62,4 @@ contributions per phase, followed by a beacon set to the hash of Robinhood Chain
 141460152 (`dc603f2f…199f8c`). One party ran every contribution, so the setup is only as
 trustworthy as the operator. Re-run a multi-party ceremony before holding meaningful value.
 
-Unaudited. Cairn is an independent project, not affiliated with Robinhood or any issuer.
+Unaudited. Yarrow is an independent project, not affiliated with Robinhood or any issuer.

@@ -49,7 +49,7 @@ describe("shielded pool", { timeout: 120000 }, () => {
 
     // stealth withdrawal of note 2
     const keys = newStealthKeys();
-    const g = generateStealth(metaAddress(keys, "cairn"));
+    const g = generateStealth(metaAddress(keys, "yarrow"));
     const p2 = t.path(2);
     const { proof: proof2 } = await snarkjs.groth16.fullProve(withdrawInput(notes[2], p2, g.stealthAddress, COMPANY_WALLET, fee), "public/zk/withdraw.wasm", "public/zk/withdraw_final.zkey");
     const r2 = await pool.withdraw({ denomId: 1, proof: proof2, root: toHex32(p2.root), nullifierHash: nullifierHashHex(notes[2]), recipient: g.stealthAddress, fee: fee.toString(), stealth: { ephemeralPubKey: g.ephemeralPubKey, viewTag: g.viewTag } });
@@ -59,7 +59,7 @@ describe("shielded pool", { timeout: 120000 }, () => {
     expect(sk).not.toBeNull();
     const acct = privateKeyToAccount(hex(sk) as `0x${string}`);
     const to = "0x00000000000000000000000000000000000000cc";
-    const sig = await acct.signMessage({ message: stealthClaimMessage(acct.address, r2.creditId!, to, "Cairn") });
+    const sig = await acct.signMessage({ message: stealthClaimMessage(acct.address, r2.creditId!, to, "Yarrow") });
     const claim = await stealthApi.claim({ stealthAddress: acct.address, creditId: r2.creditId!, to, signature: sig });
     expect(claim.payoutId).toBeTruthy();
     await expect(stealthApi.claim({ stealthAddress: acct.address, creditId: r2.creditId!, to, signature: sig })).rejects.toMatchObject({ code: "ALREADY_CLAIMED" });
@@ -73,7 +73,7 @@ describe("safe", { timeout: 120000 }, () => {
     const vault = safe.predictVault(owner.address, salt);
     const master = crypto.getRandomValues(new Uint8Array(32));
     const tree = buildTree(master, 4663, vault, 0);
-    const signOwner = async (a: Record<string, unknown>) => { const issuedAt = now(); return { issuedAt, signature: await owner.signMessage({ message: ownerMessage(a as never, issuedAt, "Cairn") }) }; };
+    const signOwner = async (a: Record<string, unknown>) => { const issuedAt = now(); return { issuedAt, signature: await owner.signMessage({ message: ownerMessage(a as never, issuedAt, "Yarrow") }) }; };
     const createMsg = { action: "create_vault", vault, owner: owner.address.toLowerCase(), recoveryRoot: hex(tree.root), delay: 3600, userSalt: salt };
     await safe.create({ owner: owner.address, userSalt: salt, recoveryRoot: hex(tree.root), delay: 3600, ...(await signOwner(createMsg)) });
     // seed balance as if a tagged deposit were verified

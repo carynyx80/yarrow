@@ -2,12 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { brand } from "@pkg/shared/src/brand";
 import { unlockAudio, play, isMuted } from "../lib/audio";
-
-const STONES = [
-  { cy: 156, rx: 64, ry: 22, delay: 1.0 },
-  { cy: 112, rx: 46, ry: 18, delay: 1.45 },
-  { cy: 76, rx: 30, ry: 14, delay: 1.9 },
-];
+import { STEM, BRANCH_FROM, BRANCHES, FLORETS, LEAF } from "./Mark";
 
 export function Intro({ onDone }: { onDone: () => void }) {
   const reduce = useReducedMotion();
@@ -37,7 +32,6 @@ export function Intro({ onDone }: { onDone: () => void }) {
     <motion.div className="grain fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-bg"
       animate={{ opacity: leaving ? 0 : 1 }} transition={{ duration: 0.5 }} role="dialog" aria-label={`${brand.name} intro`}>
       <button onClick={() => finish(false)} className="absolute right-5 top-5 h-11 rounded-[10px] px-4 text-[13px] font-semibold text-muted hover:text-ink">Skip</button>
-      <motion.div className="absolute left-0 right-0 top-1/2 mx-auto h-px bg-line-strong" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: d(1), ease: [0.2, 0.8, 0.2, 1] }} style={{ transformOrigin: "center", translateY: 64 }} />
       <motion.svg layoutId="brand-mark" width="260" height="220" viewBox="0 0 260 220" fill="none" className="relative" aria-hidden>
         <motion.circle cx="130" cy="112" r="100" stroke="var(--accent)" strokeWidth="1" strokeOpacity=".55"
           initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ delay: d(2.4), duration: d(1), ease: "easeInOut" }}
@@ -47,13 +41,22 @@ export function Intro({ onDone }: { onDone: () => void }) {
           return <motion.line key={i} x1={130 + Math.cos(a) * r1} y1={112 + Math.sin(a) * r1} x2={130 + Math.cos(a) * r2} y2={112 + Math.sin(a) * r2} stroke="var(--accent)" strokeOpacity=".5"
             initial={{ opacity: reduce ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ delay: d(2.6 + i * 0.03) }} />;
         })}
-        {STONES.map((s, i) => (
-          <motion.ellipse key={i} cx="130" cy={s.cy} rx={s.rx} ry={s.ry} fill="var(--accent)" fillOpacity={1 - i * 0.15}
-            initial={reduce ? false : { y: -260, opacity: 0 }} animate={{ y: [null, 2, 0], opacity: 1 }}
-            transition={{ delay: d(s.delay), duration: d(0.42), times: [0, 0.85, 1], ease: [0.3, 0.0, 0.2, 1] }}
-            onAnimationComplete={() => { if (!reduce && !isMuted()) play("thud"); }} />
-        ))}
-        <motion.line x1="130" y1="62" x2="130" y2="178" stroke="var(--bg)" strokeWidth="2" initial={{ opacity: reduce ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ delay: d(2.3) }} />
+        <g transform="translate(130 112) scale(2.5) translate(-32 -34)">
+          <motion.line x1={STEM.x} y1={STEM.bottom} x2={STEM.x} y2={STEM.top} stroke="var(--accent)" strokeWidth="3" strokeLinecap="round"
+            initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ delay: d(0.6), duration: d(0.7), ease: "easeOut" }} />
+          <motion.path d={LEAF} stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeOpacity=".7"
+            initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ delay: d(1.0), duration: d(0.6) }} />
+          {BRANCHES.map((f, i) => (
+            <motion.line key={i} x1={BRANCH_FROM.x} y1={BRANCH_FROM.y} x2={f.x} y2={f.y} stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeOpacity=".75"
+              initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ delay: d(1.25 + i * 0.06), duration: d(0.4), ease: "easeOut" }} />
+          ))}
+          {FLORETS.map((f, i) => (
+            <motion.circle key={i} cx={f.x} cy={f.y} r={f.r} fill="var(--accent)" fillOpacity={f.o} style={{ transformOrigin: `${f.x}px ${f.y}px`, transformBox: "view-box" }}
+              initial={reduce ? false : { scale: 0, opacity: 0 }} animate={{ scale: [null, 1.12, 1], opacity: 1 }}
+              transition={{ delay: d(1.6 + i * 0.09), duration: d(0.38), times: [0, 0.7, 1], ease: [0.3, 0, 0.2, 1] }}
+              onAnimationComplete={() => { if (!reduce && !isMuted() && i % 3 === 0) play("thud"); }} />
+          ))}
+        </g>
       </motion.svg>
       <motion.h1 className="display-xl mt-8 text-center" initial={reduce ? false : { opacity: 0, y: 10, letterSpacing: "0.08em" }} animate={{ opacity: 1, y: 0, letterSpacing: "-0.01em" }} transition={{ delay: d(3.4), duration: d(1), ease: [0.2, 0.8, 0.2, 1] }}>
         {brand.name}

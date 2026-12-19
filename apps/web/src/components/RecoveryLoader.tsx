@@ -1,3 +1,4 @@
+import { brand } from "@pkg/shared/src/brand";
 import { useState } from "react";
 import { Button, Field, Input, Textarea } from "./ui";
 import { openBundle, wordsToMaster } from "../lib/safeOps";
@@ -24,7 +25,7 @@ export function RecoveryLoader({ onLoaded }: { onLoaded: (master: Uint8Array, bu
       </div>
       {mode === "file" ? (
         <>
-          <Field label="Recovery bundle (.cairnbundle)"><input type="file" accept=".cairnbundle,application/json" className="block w-full text-[14px] text-muted file:mr-3 file:h-10 file:rounded-[10px] file:border file:border-line file:bg-raised file:px-3 file:text-ink" onChange={async (e) => setFile(await e.target.files?.[0]?.text() ?? null)} /></Field>
+          <Field label={`Recovery bundle (.${brand.slug}bundle)`}><input type="file" accept={`.${brand.slug}bundle,.cairnbundle,application/json`} className="block w-full text-[14px] text-muted file:mr-3 file:h-10 file:rounded-[10px] file:border file:border-line file:bg-raised file:px-3 file:text-ink" onChange={async (e) => setFile(await e.target.files?.[0]?.text() ?? null)} /></Field>
           <Field label="Bundle passphrase"><Input type="password" autoComplete="off" value={pass} onChange={(e) => setPass(e.target.value)} /></Field>
         </>
       ) : (

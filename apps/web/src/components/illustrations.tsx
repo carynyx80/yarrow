@@ -1,6 +1,7 @@
 // Original illustrations for the landing and How it works pages.
 // Inline SVG so they follow the active theme (CSS variables) and stay sharp at any size.
 import type { ReactNode } from "react";
+import { STEM, BRANCH_FROM, BRANCHES, FLORETS, LEAF } from "./Mark";
 
 const A = "var(--accent)", AS = "var(--accentStrong)", L = "var(--line)", LS = "var(--lineStrong)", S = "var(--surface)",
   R = "var(--raised)", BG = "var(--bg)", T = "var(--text)", M = "var(--textMuted)", F = "var(--textFaint)", SAFE = "var(--safe)", W = "var(--warn)", D = "var(--danger)", I = "var(--info)";
@@ -12,17 +13,14 @@ function Frame({ label, w = 560, h = 360, children }: { label: string; w?: numbe
     <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="h-auto w-full" fill="none">
       <title>{label}</title>
       <defs>
-        <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill={L} /></pattern>
         <linearGradient id="fadeA" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={A} stopOpacity=".22" /><stop offset="1" stopColor={A} stopOpacity="0" /></linearGradient>
         <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill={A} /></marker>
         <marker id="arrowM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill={M} /></marker>
       </defs>
-      <rect width={w} height={h} fill="url(#dots)" opacity=".55" />
       {children}
     </svg>
   );
 }
-const Stone = ({ cx, cy, rx, ry, o = 1 }: { cx: number; cy: number; rx: number; ry: number; o?: number }) => <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={A} fillOpacity={o} />;
 const Box = ({ x, y, w, h, r = 14, fill = S, stroke = L, children }: { x: number; y: number; w: number; h: number; r?: number; fill?: string; stroke?: string; children?: ReactNode }) =>
   <g><rect x={x} y={y} width={w} height={h} rx={r} fill={fill} stroke={stroke} />{children}</g>;
 const Txt = ({ x, y, c = M, s = 12, a = "start", m, w = 500, children }: { x: number; y: number; c?: string; s?: number; a?: "start" | "middle" | "end"; m?: boolean; w?: number; children: ReactNode }) =>
@@ -31,10 +29,10 @@ const Lock = ({ x, y, c = A }: { x: number; y: number; c?: string }) => (
   <g transform={`translate(${x} ${y})`}><rect x="0" y="8" width="16" height="12" rx="3" fill={c} /><path d="M4 8V5a4 4 0 0 1 8 0v3" stroke={c} strokeWidth="2" /></g>
 );
 
-/** Landing hero: a cairn on a ridge, chain blocks behind, a shield ring. */
+/** Landing hero: a yarrow plant on a ridge, chain blocks behind, a protective ring. */
 export function HeroArt() {
   return (
-    <Frame label="A cairn of stones in front of a line of chain blocks, inside a protective ring" w={560} h={440}>
+    <Frame label="A yarrow flower in front of a line of chain blocks, inside a protective ring" w={560} h={440}>
       <circle cx="280" cy="220" r="178" stroke={A} strokeOpacity=".35" />
       <circle cx="280" cy="220" r="150" stroke={L} strokeDasharray="2 6" />
       {Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * Math.PI * 2, r1 = 184, r2 = i % 4 === 0 ? 198 : 190;
@@ -49,11 +47,12 @@ export function HeroArt() {
       ))}
       <path d="M70 330 C160 300 220 312 280 306 C350 300 420 296 490 326 L490 360 L70 360Z" fill="url(#fadeA)" />
       <path d="M70 330 C160 300 220 312 280 306 C350 300 420 296 490 326" stroke={A} strokeOpacity=".5" />
-      <Stone cx={280} cy={290} rx={78} ry={22} />
-      <Stone cx={280} cy={248} rx={58} ry={19} o={0.88} />
-      <Stone cx={280} cy={213} rx={41} ry={16} o={0.76} />
-      <Stone cx={280} cy={184} rx={26} ry={12} o={0.64} />
-      <line x1="280" y1="168" x2="280" y2="312" stroke={BG} strokeWidth="2" />
+      <g transform="translate(280 214) scale(3) translate(-32 -34)">
+        <line x1={STEM.x} y1={STEM.top} x2={STEM.x} y2={STEM.bottom + 6} stroke={A} strokeWidth="2.6" strokeLinecap="round" />
+        {BRANCHES.map((f, i) => <line key={i} x1={BRANCH_FROM.x} y1={BRANCH_FROM.y} x2={f.x} y2={f.y} stroke={A} strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".75" />)}
+        <path d={LEAF} stroke={A} strokeWidth="1.8" strokeLinecap="round" strokeOpacity=".7" />
+        {FLORETS.map((f, i) => <circle key={i} cx={f.x} cy={f.y} r={f.r} fill={A} fillOpacity={f.o} />)}
+      </g>
       <g transform="translate(404 92)"><rect width="104" height="34" rx="17" fill={S} stroke={LS} /><circle cx="18" cy="17" r="5" fill={SAFE} /><Txt x={30} y={22} c={T} s={12} w={600}>Chain 4663</Txt></g>
       <g transform="translate(52 92)"><rect width="118" height="34" rx="17" fill={S} stroke={LS} /><Lock x={12} y={6} /><Txt x={36} y={22} c={T} s={12} w={600}>Notes local</Txt></g>
     </Frame>
@@ -93,7 +92,7 @@ export function NoteArt() {
     <Frame label="A note made of a secret and a nullifier, stored encrypted in your browser">
       <Box x={60} y={64} w={300} h={200} r={18} fill={S} stroke={LS}>
         <Txt x={84} y={98} c={F} s={11} w={700}>NOTE · 100 USDG</Txt>
-        <Txt x={84} y={128} c={T} s={13} m>cairnnote-v1-3xQf…h7Lp</Txt>
+        <Txt x={84} y={128} c={T} s={13} m>yarrownote-v1-3xQf…h7Lp</Txt>
         <line x1="84" y1="146" x2="336" y2="146" stroke={L} />
         <Txt x={84} y={172} c={M} s={11}>secret</Txt><rect x="160" y="160" width="170" height="16" rx="5" fill={R} />
         <Txt x={84} y={200} c={M} s={11}>nullifier</Txt><rect x="160" y="188" width="170" height="16" rx="5" fill={R} />

@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { brand } from "@pkg/shared/src/brand";
-import { copy } from "@pkg/shared/src/copy";
 import { Card, Eyebrow, Button, Skeleton, Addr, Badge } from "../components/ui";
 import { useApi } from "../lib/api";
 import { useWallet } from "../lib/wallet";
@@ -21,14 +20,16 @@ export default function Home() {
 
   return (
     <div className="space-y-10">
-      <section className="grain relative overflow-hidden rounded-[20px] border border-line bg-surface px-6 py-10 sm:px-10 sm:py-14">
-        <Eyebrow>{brand.chain.name}</Eyebrow>
-        <h1 className="display-xl mt-4 max-w-4xl">Private cash. A vault that <em className="italic text-accent">fights</em> back.</h1>
-        <p className="body-l measure mt-5 text-muted">{brand.description}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/safe"><Button size="lg">Open your Safe</Button></Link>
-          <Link to="/cash/send"><Button size="lg" variant="ghost">Send privately</Button></Link>
-          <Link to="/simulator"><Button size="lg" variant="ghost">Try the attack simulator</Button></Link>
+      <section className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <Eyebrow>{brand.chain.name}</Eyebrow>
+          <h1 className="display-l mt-2">{w.address ? "Welcome back" : `Welcome to ${brand.name}`}</h1>
+          <p className="mt-2 text-muted">Send privately, or keep savings behind a delay.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/cash/deposit"><Button>Deposit</Button></Link>
+          <Link to="/cash/send"><Button variant="ghost">Send privately</Button></Link>
+          <Link to="/safe"><Button variant="ghost">Safe</Button></Link>
         </div>
       </section>
 
@@ -64,28 +65,10 @@ export default function Home() {
         </Card>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <h2 className="display-m">The Safe</h2>
-          <p className="mt-3 text-muted">Withdrawals wait out a delay you choose. If your wallet key is stolen, your 24 offline recovery words sign a sweep that freezes the Safe and moves everything to a fresh address. Those signatures are hash-based, so quantum computers do not break them.</p>
-          <Link to="/docs/safe" className="mt-4 inline-block text-accent underline underline-offset-4">How the Safe works</Link>
-        </Card>
-        <Card>
-          <h2 className="display-m">Private Cash</h2>
-          <p className="mt-3 text-muted">Deposit a fixed amount of USDG or WETH and keep a secret note. Later, a zero-knowledge proof withdraws it to any address, or to a one-time stealth address, without revealing which deposit it was.</p>
-          <p className="mt-3 text-[13px] text-faint">{copy.pqHonest}</p>
-        </Card>
-      </section>
-
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <Eyebrow>Settlement</Eyebrow>
-            <p className="mt-2 measure text-muted">Off-chain ledger. Assets are held by the company wallet, whose live balances are checked against everything owed on the Proof page.</p>
-          </div>
-          <div className="flex items-center gap-3"><Addr a={COMPANY_WALLET} /><Link to="/proof"><Button size="sm" variant="ghost">See proof of reserves</Button></Link></div>
-        </div>
-      </Card>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-[14px] text-muted">
+        <span>Settlement: company wallet <Addr a={COMPANY_WALLET} /></span>
+        <span className="flex gap-4"><Link to="/how-it-works" className="hover:text-ink">How it works</Link><Link to="/proof" className="text-accent hover:underline">Proof of reserves</Link></span>
+      </div>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { copy } from "@pkg/shared/src/copy";
 import { COMPANY_WALLET } from "@pkg/shared/src/params";
 import { denominations } from "@pkg/shared/src/tokens";
 import { PublicLayout } from "../components/PublicLayout";
-import { Button, Badge, Copy } from "../components/ui";
+import { Button, Copy } from "../components/ui";
 import { HeroArt, PoolArt, SafeDelayArt, RecoveryArt, ReservesArt, WithdrawArt } from "../components/illustrations";
 import { useApi } from "../lib/api";
 
@@ -29,8 +29,8 @@ export default function Landing() {
       <section className="grain relative overflow-hidden border-b border-line">
         <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:px-10">
           <Reveal>
-            <div className="flex flex-wrap gap-2"><Badge tone="info">{brand.chain.name} · {brand.chain.id}</Badge><Badge tone="warn">Unaudited</Badge><Badge>Custodial</Badge></div>
-            <h1 className="display-xl mt-6">Private cash. A vault that <em className="italic text-accent">fights</em> back.</h1>
+            <div className="eyebrow">{brand.chain.name}</div>
+            <h1 className="display-xl mt-4">Private cash. A vault that <em className="italic text-accent">fights</em> back.</h1>
             <p className="body-l measure mt-6 text-muted">{brand.description}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/app"><Button size="lg">Open the app</Button></Link>
@@ -100,7 +100,7 @@ export default function Landing() {
             {copy.pqHonest} Your 24 recovery words never touch our server. They sign a freeze-and-sweep that sends everything in the Safe to your backup address.
           </Feature>
           <Feature eyebrow="Verify" title="Check our reserves yourself" art={<ReservesArt />}>
-            Cairn is custodial in this mode: deposits sit in one company wallet and a hash-chained ledger records who is owed what. The Proof page compares the wallet's on-chain balances with everything owed, live.
+            {brand.name} is custodial in this mode: deposits sit in one company wallet and a hash-chained ledger records who is owed what. The Proof page compares the wallet's on-chain balances with everything owed, live.
             <span className="mt-4 flex flex-wrap items-center gap-2"><span className="mono-s text-faint">Company wallet</span><span className="mono-s break-all text-ink">{COMPANY_WALLET}</span><Copy text={COMPANY_WALLET} /></span>
           </Feature>
         </div>
@@ -110,7 +110,7 @@ export default function Landing() {
       <section className="mx-auto max-w-[1200px] px-4 py-20 text-center sm:px-6 lg:px-10">
         <Reveal>
           <h2 className="display-l mx-auto max-w-2xl">Start with a small amount. Read the trust model first.</h2>
-          <p className="body-l mx-auto mt-4 max-w-xl text-muted">Cairn is new and unaudited. Only deposit what you can afford to lose.</p>
+          <p className="body-l mx-auto mt-4 max-w-xl text-muted">{brand.name} is new and unaudited. Only deposit what you can afford to lose.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/app"><Button size="lg">Open the app</Button></Link>
             <Link to="/docs/trust"><Button size="lg" variant="ghost">Read the trust model</Button></Link>

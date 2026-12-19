@@ -89,7 +89,7 @@ export default function CashNotes() {
             <h2 className="display-m">Restore</h2>
             <p className="mt-2 text-muted">Merges notes from a backup; duplicates are skipped.</p>
             <div className="mt-4 space-y-3">
-              <input type="file" accept=".cairnbackup,application/json" className="block w-full text-[14px] text-muted file:mr-3 file:h-10 file:rounded-[10px] file:border file:border-line file:bg-raised file:px-3 file:text-ink" onChange={async (e) => setRtext((await e.target.files?.[0]?.text()) ?? "")} />
+              <input type="file" accept={`.${brand.slug}backup,.cairnbackup,application/json`} className="block w-full text-[14px] text-muted file:mr-3 file:h-10 file:rounded-[10px] file:border file:border-line file:bg-raised file:px-3 file:text-ink" onChange={async (e) => setRtext((await e.target.files?.[0]?.text()) ?? "")} />
               <Textarea rows={3} className="mono-s" placeholder="…or paste backup text" value={rtext} onChange={(e) => setRtext(e.target.value)} />
               <Field label="Backup passphrase"><Input type="password" value={rpass} onChange={(e) => setRpass(e.target.value)} /></Field>
               <Button variant="ghost" disabled={!rtext || !rpass} onClick={async () => { try { const n = await local.importBackup(rtext, rpass); toast({ text: `Restored ${n} note(s).`, tone: "safe" }); } catch (e) { toast({ text: (e as Error).message, tone: "danger" }); } }}>Restore</Button>

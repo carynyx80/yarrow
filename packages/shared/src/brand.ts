@@ -1,19 +1,19 @@
 // Single source of truth for the brand. Rename the product by editing this file only.
 export const brand = {
-  name: "Cairn",
-  ticker: "$CAIRN",
-  slug: "cairn",
-  domain: "cairn.work",
+  name: "Yarrow",
+  ticker: "$YARROW",
+  slug: "yarrow",
+  domain: "www.yarrow.ink",
   tagline: "Private cash. A vault that fights back.",
   taglineAlts: [
     "Send privately. Save behind a delay.",
-    "Your keys, your stones.",
+    "Small, many, hard to trace back.",
     "Shielded transfers and a post-quantum recovery vault on Robinhood Chain.",
   ],
   description:
     "Private cash and a delayed-withdrawal Safe with hash-based post-quantum recovery, settled on Robinhood Chain.",
-  notePrefix: "cairn",
-  legacyNotePrefixes: [] as string[],
+  notePrefix: "yarrow",
+  legacyNotePrefixes: ["cairn"] as string[],
   socials: { x: "", telegram: "", github: "" },
   logo: { mark: "/brand/mark.svg", favicon: "/brand/favicon.svg" },
   fonts: { display: "Instrument Serif", ui: "Plus Jakarta Sans", mono: "JetBrains Mono" },
@@ -39,7 +39,7 @@ export const brand = {
   chain: { id: 4663, name: "Robinhood Chain", explorer: "https://robinhoodchain.blockscout.com" },
   audit: { reportUrl: "" },
   legal: {
-    notAffiliated: "Cairn is an independent project, not affiliated with Robinhood or any issuer.",
+    notAffiliated: "Yarrow is an independent project, not affiliated with Robinhood or any issuer.",
     riskUrl: "/docs/risk",
     termsUrl: "/docs/terms",
   },

@@ -1,4 +1,4 @@
-// [DEFAULT] design parameters. Off-chain mode: these are enforced by the Cairn ledger server.
+// [DEFAULT] design parameters. Off-chain mode: these are enforced by the Yarrow ledger server.
 export const COMPANY_WALLET = "0x54d6a3c2ced47946cd7659c9adc28e6239370d16" as const;
 
 export const params = {
