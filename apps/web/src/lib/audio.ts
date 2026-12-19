@@ -45,6 +45,31 @@ const cues = {
   alarm: () => { for (let i = 0; i < 3; i++) { if (!ctx || !master) return; const t = i * 0.3; tone("square", 220, 220, 0.18, db(-14), t, 0.01); } },
   sweep: () => { for (const f of [392, 493.88, 587.33]) tone("sine", f, f, 0.6, 0.2, 0, 0.03); },
   error: () => tone("triangle", 330, 247, 0.18, 0.3),
+  // Simulator cues
+  breach: () => { tone("sine", 82, 41, 0.9, 0.8, 0, 0.01); tone("sawtooth", 164, 150, 0.7, db(-26), 0.02, 0.2); noise(0.5, db(-22), "lowpass", 400); },
+  heartbeat: () => { tone("sine", 70, 50, 0.12, 0.5); tone("sine", 70, 50, 0.1, 0.35, 0.16); },
+  cancel: () => { tone("sine", 660, 440, 0.12, 0.25); noise(0.02, db(-24), "highpass", 2500); },
+  blocked: () => { tone("triangle", 196, 196, 0.08, 0.3); tone("triangle", 185, 185, 0.12, 0.25, 0.1); },
+  reminder: () => { tone("sine", 987.77, 987.77, 0.08, 0.2); tone("sine", 739.99, 739.99, 0.14, 0.2, 0.1); },
+  crackle: () => {
+    // Ice forming: a burst of short, bright, randomly spaced clicks over a cold high-pass hiss.
+    noise(0.7, db(-26), "highpass", 6000);
+    for (let i = 0; i < 18; i++) noise(0.012, db(-14 - Math.random() * 10), "bandpass", 2500 + Math.random() * 5000, Math.random() * 0.6);
+    tone("sine", 1568, 2093, 0.5, db(-28), 0.1, 0.05);
+  },
+  whoosh: () => {
+    if (!ctx || !master) return;
+    const t = ctx.currentTime, d = 0.9;
+    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * d), ctx.sampleRate);
+    const ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(); s.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(4200, t + d * 0.7);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(db(-10), t + d * 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f).connect(g).connect(master); s.start(t);
+  },
+  win: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone("sine", f, f, 0.9 - i * 0.1, 0.22, i * 0.09, 0.02, 4)); },
+  drain: () => { tone("sine", 392, 98, 1.2, 0.3, 0, 0.02); tone("triangle", 196, 65, 1.2, db(-22), 0.05, 0.05); },
 };
 export type Cue = keyof typeof cues;
 export function play(c: Cue) { if (isMuted() || !ctx) return; try { cues[c](); } catch { /* audio unavailable */ } }
