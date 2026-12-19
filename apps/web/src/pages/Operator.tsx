@@ -4,9 +4,10 @@ import { COMPANY_WALLET } from "@pkg/shared/src/params";
 import { PageHeader, Card, Button, Field, Input, Badge, Addr, TxLink, Empty, ErrorState, useToast } from "../components/ui";
 import { api, type ApiErr } from "../lib/api";
 import { useWallet, waitForTx } from "../lib/wallet";
-import { fmtUnits } from "../lib/format";
+import { fmtUnits, localTime } from "../lib/format";
 
-type Payout = { id: number; kind: string; asset: string; amount: string; to_address: string; status: string; tx_hash: string | null; created_at: string; last_error: string | null };
+type Payout = { id: number; kind: string; asset: string; amount: string; to_address: string; status: string; tx_hash: string | null; created_at: string; last_error: string | null; not_before: string | null; due?: boolean };
+const isDue = (p: Payout) => p.due ?? (!p.not_before || Date.parse(p.not_before) <= Date.now());
 
 export default function Operator() {
   const w = useWallet();
@@ -35,7 +36,8 @@ export default function Operator() {
       await confirm(p.id, h);
     } catch (e) { toast({ text: (e as Error).message, tone: "danger" }); } finally { setBusy(null); }
   };
-  const open = list?.filter((p) => p.status !== "paid") ?? [];
+  const open = list?.filter((p) => p.status !== "paid" && isDue(p)) ?? [];
+  const later = (list?.filter((p) => p.status !== "paid" && !isDue(p)) ?? []).sort((a, b) => Date.parse(a.not_before!) - Date.parse(b.not_before!));
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Company wallet" title="Operator payouts">Pay queued withdrawals from <span className="mono">{COMPANY_WALLET}</span>. Each payment is verified on chain before it is marked paid.</PageHeader>
@@ -46,7 +48,7 @@ export default function Operator() {
         </form>
         <div className="mt-3"><ErrorState error={err} /></div>
       </Card>
-      {list && (open.length === 0 ? <Empty title="No payouts waiting." /> : (
+      {list && (open.length === 0 ? <Empty title={later.length ? "No payouts due yet." : "No payouts waiting."} /> : (
         <div className="space-y-2">{open.map((p) => { const a = assetByAddress(p.asset); return (
           <Card key={p.id}>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -60,6 +62,14 @@ export default function Operator() {
             {p.last_error && <p className="mono-s mt-2 text-danger">{p.last_error}</p>}
           </Card>); })}</div>
       ))}
+      {later.length > 0 && (
+        <Card>
+          <div className="eyebrow">Scheduled, not due yet</div>
+          <p className="mt-2 text-[13px] text-faint">These were requested with a delay. They can't be paid or recorded before their time, by the operator or the automatic sender.</p>
+          <ul className="mt-3 space-y-1">{later.map((p) => { const a = assetByAddress(p.asset); return (
+            <li key={p.id} className="flex flex-wrap justify-between gap-2 text-[13px] text-faint"><span className="mono">#{p.id} {fmtUnits(p.amount, a?.decimals ?? 18)} {a?.symbol} · to {p.to_address.slice(0, 6)}…{p.to_address.slice(-4)}</span><span className="mono">not before {localTime(Date.parse(p.not_before!) / 1000)}</span></li>); })}</ul>
+        </Card>
+      )}
       {list && list.some((p) => p.status === "paid") && (
         <Card><div className="eyebrow">Paid</div><ul className="mt-3 space-y-1">{list.filter((p) => p.status === "paid").slice(0, 50).map((p) => { const a = assetByAddress(p.asset); return <li key={p.id} className="flex flex-wrap justify-between gap-2 text-[13px]"><span className="mono">#{p.id} {fmtUnits(p.amount, a?.decimals ?? 18)} {a?.symbol}</span><TxLink h={p.tx_hash} /></li>; })}</ul></Card>
       )}

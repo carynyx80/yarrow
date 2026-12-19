@@ -7,6 +7,7 @@ import { stealthClaimMessage } from "@pkg/shared/src/messages";
 import { assetByAddress } from "@pkg/shared/src/tokens";
 import { PageHeader, Card, Eyebrow, Button, Copy, Meter, Empty, Field, Input, Badge, TxLink, useToast } from "../components/ui";
 import { NotesGate } from "../components/NotesGate";
+import { PaymentLinks } from "../components/CashLinks";
 import { useNotesLock } from "../components/Shell";
 import { api } from "../lib/api";
 import { useWallet } from "../lib/wallet";
@@ -71,7 +72,7 @@ export default function CashReceive() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Private Cash" title="Receive">Share your meta-address once. Every payment arrives at a new one-time address only you can recognise.</PageHeader>
+      <PageHeader eyebrow="Private Cash" title="Receive">Share your meta-address or a payment link. Every payment arrives at a new one-time address only you can recognise.</PageHeader>
       <NotesGate>
         <div className="grid gap-4 md:grid-cols-[320px_1fr]">
           <Card>
@@ -101,6 +102,7 @@ export default function CashReceive() {
             </div>
           </Card>
         </div>
+        {meta && <PaymentLinks meta={meta} />}
       </NotesGate>
     </div>
   );

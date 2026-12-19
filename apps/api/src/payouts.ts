@@ -15,16 +15,29 @@ export const autoPayout = !!account && lc(account.address) === lc(COMPANY_WALLET
 if (account && !autoPayout) console.error("PAYOUT_PRIVATE_KEY does not match the company wallet; automatic payouts disabled.");
 const wallet = autoPayout ? createWalletClient({ account: account!, transport: http(rpcUrls[0]) }) : null;
 
-export async function queuePayout(c: Q, kind: string, asset: string, amount: bigint, to: string, ref: string) {
-  const r = await c.query("INSERT INTO payouts (kind, asset, amount, to_address, status, ref) VALUES ($1,$2,$3,$4,'awaiting_operator',$5) RETURNING id",
-    [kind, lc(asset), amount.toString(), lc(to), ref]);
+/** Queue a payout. With `delaySeconds` > 0 it is not sent (automatically or by the operator) before now + delay. */
+export async function queuePayout(c: Q, kind: string, asset: string, amount: bigint, to: string, ref: string, delaySeconds = 0) {
+  const r = await c.query(
+    `INSERT INTO payouts (kind, asset, amount, to_address, status, ref, not_before)
+     VALUES ($1,$2,$3,$4,'awaiting_operator',$5, CASE WHEN $6::int > 0 THEN now() + make_interval(secs => $6::int) ELSE NULL END) RETURNING id`,
+    [kind, lc(asset), amount.toString(), lc(to), ref, delaySeconds]);
   return r.rows[0].id as number;
 }
 
+const DUE = "(not_before IS NULL OR not_before <= now())";
+
 export async function listPayouts(status?: string) {
   const { rows } = await db.query(
-    `SELECT id, kind, asset, amount::text, to_address, status, tx_hash, ref, last_error, attempts, created_at, paid_at FROM payouts
+    `SELECT id, kind, asset, amount::text, to_address, status, tx_hash, ref, last_error, attempts, created_at, paid_at, not_before, ${DUE} AS due FROM payouts
      ${status ? "WHERE status=$1" : ""} ORDER BY id DESC LIMIT 500`, status ? [status] : []);
+  return rows;
+}
+
+/** Unpaid payouts that may be sent now (not_before reached or unset). */
+export async function listDuePayouts() {
+  const { rows } = await db.query(
+    `SELECT id, kind, asset, amount::text, to_address, status, ref, not_before FROM payouts
+     WHERE status IN ('awaiting_operator','retry') AND ${DUE} ORDER BY id LIMIT 500`);
   return rows;
 }
 
@@ -34,6 +47,8 @@ export async function confirmPayout(id: number, txHash: string) {
     const p = rows[0];
     if (!p) throw bad("NOT_FOUND", "No such payout.");
     if (p.status === "paid") throw bad("ALREADY_PAID", "Payout already recorded as paid.");
+    if (p.not_before && new Date(p.not_before).getTime() > Date.now())
+      throw bad("NOT_DUE", "This payout is scheduled and may not be paid yet.", { notBefore: new Date(p.not_before).toISOString() });
     const used = await db.query("SELECT 1 FROM payouts WHERE tx_hash=$1", [lc(txHash)]);
     if (used.rowCount) throw bad("TX_ALREADY_USED", "That transaction is already recorded for another payout.");
     await verifyPayoutTx(txHash as Hex, p.asset, BigInt(p.amount), p.to_address);
@@ -47,7 +62,7 @@ export async function confirmPayout(id: number, txHash: string) {
 }
 
 async function sendOne() {
-  const { rows } = await db.query("SELECT * FROM payouts WHERE status IN ('awaiting_operator','retry') AND attempts < 5 ORDER BY id LIMIT 1");
+  const { rows } = await db.query(`SELECT * FROM payouts WHERE status IN ('awaiting_operator','retry') AND attempts < 5 AND ${DUE} ORDER BY id LIMIT 1`);
   const p = rows[0];
   if (!p || !wallet) return false;
   await db.query("UPDATE payouts SET status='sending', attempts=attempts+1 WHERE id=$1", [p.id]);

@@ -9,6 +9,8 @@ import { append } from "./ledger";
 import { verifyTaggedTransfer } from "./chain";
 import { bad, isAddr, isHash, lc, exclusive } from "./util";
 import { queuePayout } from "./payouts";
+import { consumeLinkPayment } from "./stealth";
+import { MAX_SCHEDULE_DELAY_SEC } from "../../../packages/shared/src/cash_v2";
 import type { Hex } from "viem";
 
 const vkey = JSON.parse(readFileSync(new URL("../../../circuits/verification_key.json", import.meta.url), "utf8"));
@@ -92,6 +94,10 @@ type Groth16Proof = { pi_a: string[]; pi_b: string[][]; pi_c: string[]; protocol
 export async function withdraw(body: {
   denomId: number; proof: Groth16Proof; root: string; nullifierHash: string; recipient: string; fee: string; refund?: string;
   stealth?: { ephemeralPubKey: string; viewTag: number };
+  /** Scheduled payout: the proof is verified and the nullifier spent now; the payout is not sent before now + delay. Direct mode only. */
+  delaySeconds?: number;
+  /** Pays a payment link (stealth mode only). */
+  payLink?: { id: string; ephemeralPrivateKey: string };
 }) {
   const d = denomById(Number(body.denomId));
   if (!d) throw bad("NO_DENOMINATION", "Unknown denomination.");
@@ -107,6 +113,11 @@ export async function withdraw(body: {
     if (typeof body.stealth.ephemeralPubKey !== "string" || !/^0x0[23][0-9a-fA-F]{64}$/.test(body.stealth.ephemeralPubKey)) throw bad("BAD_ANNOUNCEMENT", "Ephemeral key is malformed.");
     if (!Number.isInteger(body.stealth.viewTag) || body.stealth.viewTag < 0 || body.stealth.viewTag > 255) throw bad("BAD_ANNOUNCEMENT", "View tag is malformed.");
   }
+  const delay = body.delaySeconds == null ? 0 : Number(body.delaySeconds);
+  if (!Number.isInteger(delay) || delay < 0) throw bad("BAD_DELAY", "Delay must be a whole number of seconds.");
+  if (delay > MAX_SCHEDULE_DELAY_SEC) throw bad("DELAY_TOO_LONG", `Delay may not exceed ${MAX_SCHEDULE_DELAY_SEC / 3600} hours.`, { maxDelaySeconds: MAX_SCHEDULE_DELAY_SEC });
+  if (delay > 0 && body.stealth) throw bad("SCHEDULE_DIRECT_ONLY", "Scheduling applies to payouts to a plain address.");
+  if (body.payLink && !body.stealth) throw bad("BAD_LINK_PAYMENT", "Payment links are paid to a one-time stealth address.");
   const nullifierHash = lc(body.nullifierHash), root = lc(body.root), recipient = lc(body.recipient);
   // Public signals are built here from the request and server state, never taken from the caller.
   const publicSignals = [BigInt(root), BigInt(nullifierHash), BigInt(recipient), BigInt(COMPANY_WALLET), fee, 0n, BigInt(d.id)].map(String);
@@ -123,26 +134,29 @@ export async function withdraw(body: {
       await c.query("INSERT INTO spent_nullifiers (nullifier_hash, denom_id, recipient, mode, fee) VALUES ($1,$2,$3,$4,$5)",
         [nullifierHash, d.id, recipient, body.stealth ? "stealth" : "direct", fee.toString()]);
       let payoutId: number | null = null, creditId: number | null = null;
+      if (body.payLink) await consumeLinkPayment(c, body.payLink, d.id, recipient, body.stealth!);
       if (body.stealth) {
         await c.query("INSERT INTO announcements (stealth_address, ephemeral_pub_key, view_tag, denom_id) VALUES ($1,$2,$3,$4)",
           [recipient, lc(body.stealth.ephemeralPubKey), body.stealth.viewTag, d.id]);
         const r = await c.query("INSERT INTO stealth_credits (stealth_address, asset, amount) VALUES ($1,$2,$3) RETURNING id", [recipient, lc(asset), net.toString()]);
         creditId = r.rows[0].id;
       } else {
-        payoutId = await queuePayout(c, "pool.withdraw", asset, net, recipient, nullifierHash);
+        payoutId = await queuePayout(c, "pool.withdraw", asset, net, recipient, nullifierHash, delay);
       }
-      await append(c, "pool.withdraw", { denomId: d.id, nullifierHash, recipient, fee: fee.toString(), mode: body.stealth ? "stealth" : "direct" });
-      return { status: "accepted", nullifierHash, payoutId, creditId, amount: net.toString() };
+      await append(c, "pool.withdraw", { denomId: d.id, nullifierHash, recipient, fee: fee.toString(), mode: body.stealth ? "stealth" : "direct", ...(delay ? { delaySeconds: delay } : {}) });
+      const notBefore = payoutId && delay ? (await c.query("SELECT not_before FROM payouts WHERE id=$1", [payoutId])).rows[0].not_before as Date : null;
+      return { status: "accepted", nullifierHash, payoutId, creditId, amount: net.toString(), notBefore: notBefore?.toISOString() ?? null };
     });
   });
 }
 
 export async function jobStatus(nullifierHash: string) {
   const { rows } = await db.query(
-    `SELECT s.mode, s.created_at, p.status, p.tx_hash, p.id AS payout_id FROM spent_nullifiers s
+    `SELECT s.mode, s.created_at, p.status, p.tx_hash, p.id AS payout_id, p.not_before FROM spent_nullifiers s
      LEFT JOIN payouts p ON p.ref = s.nullifier_hash WHERE s.nullifier_hash=$1`, [lc(nullifierHash)]);
   if (!rows.length) return { status: "unknown" };
   const r = rows[0];
   if (r.mode === "stealth") return { status: "credited", mode: "stealth" };
-  return { status: r.status, mode: "direct", txHash: r.tx_hash, payoutId: r.payout_id };
+  const scheduled = r.status !== "paid" && r.not_before && new Date(r.not_before).getTime() > Date.now();
+  return { status: scheduled ? "scheduled" : r.status, mode: "direct", txHash: r.tx_hash, payoutId: r.payout_id, notBefore: r.not_before ? new Date(r.not_before).toISOString() : null };
 }

@@ -24,7 +24,7 @@ const NAV = [
   { to: "/docs", label: "Docs", icon: Icon.docs },
   { to: "/settings", label: "Settings", icon: Icon.settings },
 ];
-const TITLES: [RegExp, string][] = [[/^\/safe\/new/, "New Safe"], [/^\/safe\/0x[^/]+\/emergency/, "Freeze & Sweep"], [/^\/safe\/0x[^/]+\/recovery/, "Recovery"], [/^\/safe\/0x/, "Safe"], [/^\/safe/, "Safe"],
+const TITLES: [RegExp, string][] = [[/^\/pay\//, "Pay"], [/^\/safe\/new/, "New Safe"], [/^\/safe\/0x[^/]+\/emergency/, "Freeze & Sweep"], [/^\/safe\/0x[^/]+\/recovery/, "Recovery"], [/^\/safe\/0x/, "Safe"], [/^\/safe/, "Safe"],
   [/^\/cash\/deposit/, "Deposit"], [/^\/cash\/send/, "Private Send"], [/^\/cash\/receive/, "Receive"], [/^\/cash\/notes/, "Notes"], [/^\/cash/, "Private Cash"],
   [/^\/simulator/, "Simulator"], [/^\/proof/, "Proof"], [/^\/docs/, "Docs"], [/^\/settings/, "Settings"], [/^\/operator/, "Operator"], [/^\/offline-recovery/, "Offline recovery"], [/^\/app$/, "Home"]];
 
