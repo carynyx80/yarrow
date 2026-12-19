@@ -32,6 +32,8 @@ const Docs = lazy(() => import("./pages/Docs"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Operator = lazy(() => import("./pages/Operator"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
+const PayLink = lazy(() => import("./pages/PayLink"));
+const SafeCancel = lazy(() => import("./pages/SafeCancel"));
 
 applyTheme();
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => applyTheme());
@@ -53,6 +55,8 @@ function App() {
                 <Route path="/safe/:vault" element={<SafeDetail />} />
                 <Route path="/safe/:vault/emergency" element={<SafeEmergency />} />
                 <Route path="/safe/:vault/recovery" element={<SafeRecovery />} />
+                <Route path="/safe/:vault/cancel" element={<SafeCancel />} />
+                <Route path="/pay/:id" element={<PayLink />} />
                 <Route path="/offline-recovery" element={<SafeEmergency offline />} />
                 <Route path="/simulator" element={<Simulator />} />
                 <Route path="/cash" element={<Cash />} />

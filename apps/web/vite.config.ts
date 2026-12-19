@@ -10,5 +10,5 @@ export default defineConfig({
   resolve: { alias: { "@pkg": fileURLToPath(new URL("../../packages", import.meta.url)) } },
   worker: { format: "es" },
   build: { outDir: "dist", emptyOutDir: true, target: "es2022", chunkSizeWarningLimit: 4000, assetsInlineLimit: 0 },
-  server: { proxy: { "/v1": "http://localhost:8080", "/healthz": "http://localhost:8080" } },
+  server: { proxy: { "/v1": process.env.API_URL ?? "http://localhost:8080", "/healthz": process.env.API_URL ?? "http://localhost:8080" } },
 });

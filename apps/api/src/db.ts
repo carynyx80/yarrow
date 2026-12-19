@@ -1,4 +1,6 @@
 import pg from "pg";
+import { SAFE_V2 } from "./migrations/safe_v2";
+import { CASH_V2 } from "./migrations/cash_v2";
 pg.types.setTypeParser(20, (v) => Number(v)); // int8 counters
 export const db = new pg.Pool({
   connectionString: process.env.DATABASE_URL ?? "postgres://cairn:cairn@localhost:5432/cairn",
@@ -65,8 +67,12 @@ const MIGRATIONS: string[] = [
      next_at timestamptz NOT NULL DEFAULT now(), last_error text, sent_at timestamptz);`,
 ];
 
+/** Named migrations (feature modules). Each entry runs once, in order, keyed by its unique name. */
+const NAMED: { name: string; sql: string }[] = [...SAFE_V2, ...CASH_V2];
+
 export async function migrate() {
   await db.query(MIGRATIONS[0]);
+  await db.query("CREATE TABLE IF NOT EXISTS schema_migrations_named (name text PRIMARY KEY, at timestamptz DEFAULT now())");
   const { rows } = await db.query("SELECT id FROM schema_migrations");
   const done = new Set(rows.map((r) => r.id));
   for (let i = 1; i < MIGRATIONS.length; i++) {
@@ -75,5 +81,10 @@ export async function migrate() {
       await c.query(MIGRATIONS[i]);
       await c.query("INSERT INTO schema_migrations (id) VALUES ($1)", [i]);
     });
+  }
+  const named = new Set((await db.query("SELECT name FROM schema_migrations_named")).rows.map((r) => r.name));
+  for (const m of NAMED) {
+    if (named.has(m.name)) continue;
+    await tx(async (c) => { await c.query(m.sql); await c.query("INSERT INTO schema_migrations_named (name) VALUES ($1)", [m.name]); });
   }
 }

@@ -4,3 +4,4 @@ circuits/ceremony
 apps/web/dist
 .env
 *.log
+motion/out/
