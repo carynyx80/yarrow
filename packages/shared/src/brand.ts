@@ -11,7 +11,7 @@ export const brand = {
     "Shielded transfers and a post-quantum recovery vault on Robinhood Chain.",
   ],
   description:
-    "Private cash and a delayed-withdrawal Safe with hash-based post-quantum recovery, settled on Robinhood Chain.",
+    "Send money privately, and keep savings in a Safe that a stolen key cannot empty in an instant. Built on Robinhood Chain.",
   notePrefix: "yarrow",
   legacyNotePrefixes: ["cairn"] as string[],
   socials: { x: "https://x.com/yarrowink", telegram: "", github: "https://github.com/carynyx80/yarrow" },

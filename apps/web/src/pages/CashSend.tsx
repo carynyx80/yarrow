@@ -140,7 +140,7 @@ export default function CashSend() {
                   {mode === "schedule" ? (
                     <p className="mt-3 text-[13px] text-faint">Proofs are built now and every note is spent when you confirm. The server holds each payout until its time; the operator cannot pay it earlier. Fees (0.25% per part) are taken now. Keep this browser's notes backed up so you can see the schedule later.</p>
                   ) : (
-                    <p className="mt-3 text-[13px] text-faint">Fees (0.25%) stay with the operator, who pays the gas for the payout. Small anonymity sets give weak privacy; waiting between deposit and send helps.</p>
+                    <p className="mt-3 text-[13px] text-faint">Fees (0.25%) stay with the operator, who pays the gas for the payout. Small pools give weaker privacy. Waiting between deposit and send helps.</p>
                   )}
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Button variant="ghost" onClick={() => setStep("form")}>Edit</Button>

@@ -75,7 +75,7 @@ export default function SafeDetail() {
                   <td className="py-3"><div className="font-semibold">{r.symbol}</div><div className="mono-s text-faint">{assetByAddress(r.asset)?.name}</div></td>
                   <td className="mono py-3 text-right">{r.qty.toLocaleString(undefined, { maximumFractionDigits: 6 })}</td>
                   <td className="mono py-3 text-right" title={r.price?.updatedAt ? `Price updated ${localTime(r.price.updatedAt)}` : "No price feed on Robinhood Chain yet"}>
-                    {r.usd == null ? "—" : usd(r.usd)} {r.price?.stale && <Badge tone="warn">stale</Badge>}
+                    {r.usd == null ? "Price unavailable" : usd(r.usd)} {r.price?.stale && <Badge tone="warn">stale</Badge>}
                   </td>
                   <td className="py-3 pl-4"><Meter value={r.usd ?? 0} max={total || 1} /></td>
                 </tr>))}</tbody>
@@ -126,7 +126,7 @@ export default function SafeDetail() {
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="mono text-[16px]">{fmtUnits(r.amount, a?.decimals ?? 18)} {a?.symbol}</div>
                       <div className="text-[13px] text-muted">to <Addr a={r.to_address} /></div>
-                      <div className="mono-s text-faint">#{r.request_id} · unlocks {localTime(r.unlock_at)}{r.fast ? " · fast delay" : ""}</div>
+                      <div className="mono-s text-faint">#{r.request_id}, unlocks {localTime(r.unlock_at)}{r.fast ? ", fast delay" : ""}</div>
                       {r.cancelledViaLink && <div className="mono-s text-faint">cancelled from an alert link</div>}
                       <div className="mono-s text-faint">expires {localTime(r.expires_at)}</div>
                       {r.status === "pending" && (
@@ -151,7 +151,7 @@ export default function SafeDetail() {
         {ev.loading ? <LoadingRows /> : !ev.data?.events.length ? <Empty title="No events yet." /> : (
           <ol className="space-y-2">{ev.data.events.map((e) => (
             <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line px-4 py-3">
-              <span className="font-semibold">{e.kind.replace(/([a-z])([A-Z])/g, "$1 $2")}{e.data?.via === "alert_link" && <span className="font-normal text-muted"> · via alert link</span>}{e.data?.channel && <span className="font-normal text-muted"> · {e.data.channel}</span>}</span>
+              <span className="font-semibold">{e.kind.replace(/([a-z])([A-Z])/g, "$1 $2")}{e.data?.via === "alert_link" && <span className="font-normal text-muted"> (via alert link)</span>}{e.data?.channel && <span className="font-normal text-muted">, {e.data.channel}</span>}</span>
               <span className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
                 {e.data?.amount && e.data?.asset && <span className="mono">{fmtUnits(e.data.amount, assetByAddress(e.data.asset)?.decimals ?? 18)} {assetByAddress(e.data.asset)?.symbol}</span>}
                 {e.data?.txHash && <TxLink h={e.data.txHash} />}
@@ -199,7 +199,7 @@ function DepositDrawer({ open, onClose, vault, onDone }: { open: boolean; onClos
     <Drawer open={open} onClose={onClose} title="Deposit">
       <div className="space-y-4">
         <Field label="Asset"><select className={inputCls} value={asset} onChange={(e) => { setAsset(e.target.value); refresh(e.target.value); }} onFocus={() => refresh(asset)}>
-          {assets.map((x) => <option key={x.address} value={x.address}>{x.symbol} · {x.name}</option>)}</select></Field>
+          {assets.map((x) => <option key={x.address} value={x.address}>{x.name} ({x.symbol})</option>)}</select></Field>
         <Field label="Amount" hint={bal !== null ? <>Wallet balance: <span className="mono">{fmtUnits(bal, a.decimals)}</span></> : undefined}><Input inputMode="decimal" className="mono" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="0.00" /></Field>
         <p className="text-[13px] text-faint">Your wallet sends a {a.address === NATIVE ? "plain ETH payment" : `${a.symbol} transfer`} to the company wallet with this Safe's address tagged in the transaction data. Use a regular wallet, not a smart-contract wallet. Stock tokens may be paused by their issuer.</p>
         {status && <p className="text-muted" aria-live="polite">{status}</p>}
@@ -219,7 +219,7 @@ function RequestDrawer({ open, onClose, d, onSubmit, busy }: { open: boolean; on
     <Drawer open={open} onClose={onClose} title="Request withdrawal">
       {!d.balances.length ? <p className="text-muted">Nothing to withdraw.</p> : (
         <div className="space-y-4">
-          <Field label="Asset"><select className={inputCls} value={asset} onChange={(e) => setAsset(e.target.value)}>{d.balances.map((b) => <option key={b.asset} value={b.asset}>{assetByAddress(b.asset)?.symbol} · {fmtUnits(b.amount, assetByAddress(b.asset)?.decimals ?? 18)}</option>)}</select></Field>
+          <Field label="Asset"><select className={inputCls} value={asset} onChange={(e) => setAsset(e.target.value)}>{d.balances.map((b) => <option key={b.asset} value={b.asset}>{assetByAddress(b.asset)?.symbol}, {fmtUnits(b.amount, assetByAddress(b.asset)?.decimals ?? 18)}</option>)}</select></Field>
           <Field label="Amount"><Input inputMode="decimal" className="mono" value={amt} onChange={(e) => setAmt(e.target.value)} /></Field>
           <Field label="Send to"><Input className="mono" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
           <DelayPreview d={d} asset={asset} amount={(() => { try { return amt ? parseUnits(amt, a?.decimals ?? 18) : null; } catch { return null; } })()} />

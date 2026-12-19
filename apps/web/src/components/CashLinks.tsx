@@ -57,7 +57,7 @@ export function PaymentLinks({ meta }: { meta: string }) {
       <p className="mt-2 text-[13px] text-faint">A link carries your public meta-address, an optional label and amount. It holds no secrets. Payments arrive at one-time addresses you find with the scan above.</p>
       <div className="mt-4 grid gap-4 md:grid-cols-[1fr_auto]">
         <div className="space-y-3">
-          <Field label="Label (optional)"><Input value={label} maxLength={PAYLINK.labelMax} onChange={(e) => setLabel(e.target.value.replace(/[\r\n]/g, ""))} placeholder="Rent — March" /></Field>
+          <Field label="Label (optional)"><Input value={label} maxLength={PAYLINK.labelMax} onChange={(e) => setLabel(e.target.value.replace(/[\r\n]/g, ""))} placeholder="March rent" /></Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Amount">
               <select className={selCls} value={denom} onChange={(e) => { const v = Number(e.target.value); setDenom(v); if (!v) setOneTime(false); }}>
@@ -86,8 +86,8 @@ export function PaymentLinks({ meta }: { meta: string }) {
           <ul className="space-y-2">{links.map((l) => { const d = l.denomId ? denomById(l.denomId) : null; return (
             <li key={l.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-line px-4 py-3 ${l.status === "active" ? "" : "opacity-60"}`}>
               <div className="min-w-0">
-                <div className="truncate">{l.label || <span className="text-faint">No label</span>} <span className="mono text-muted">· {d ? `${d.label} ${d.symbol}` : "any amount"}</span></div>
-                <div className="mono-s text-faint">/pay/{l.id}{l.oneTime ? " · one-time" : ""}{l.payCount ? ` · paid ${l.payCount}×` : ""}{l.expiresAt && l.status === "active" ? ` · expires ${localTime(Date.parse(l.expiresAt) / 1000)}` : ""}</div>
+                <div className="truncate">{l.label || <span className="text-faint">No label</span>} <span className="mono text-muted">{d ? `${d.label} ${d.symbol}` : "any amount"}</span></div>
+                <div className="mono-s text-faint">/pay/{l.id}{l.oneTime ? ", one-time" : ""}{l.payCount ? `, paid ${l.payCount}×` : ""}{l.expiresAt && l.status === "active" ? `, expires ${localTime(Date.parse(l.expiresAt) / 1000)}` : ""}</div>
               </div>
               <span className="flex items-center gap-2">
                 <Badge tone={tone(l.status)}>{l.status}</Badge>

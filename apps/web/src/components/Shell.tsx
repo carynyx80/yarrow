@@ -74,7 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState(() => localStorage.getItem("brand.modeNotice") !== "hidden");
   const title = TITLES.find(([r]) => r.test(loc.pathname))?.[1] ?? brand.name;
 
-  useEffect(() => { document.title = `${title} · ${brand.name}`; }, [title]);
+  useEffect(() => { document.title = `${title} | ${brand.name}`; }, [title]);
   useEffect(() => { localStorage.setItem("brand.sidebar", collapsed ? "1" : "0"); }, [collapsed]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "[" && !(e.target as HTMLElement).closest("input,textarea")) setCollapsed((c) => !c); };
@@ -142,7 +142,13 @@ export function Shell({ children }: { children: ReactNode }) {
           </motion.main>
         </AnimatePresence>
         <footer className="mx-auto hidden max-w-[1280px] px-10 pb-10 text-[13px] text-faint md:block">
-          {brand.legal.notAffiliated} · <Link to="/how-it-works" className="underline">How it works</Link> · <Link to="/docs/risk" className="underline">Risks</Link> · <Link to="/docs/terms" className="underline">Terms</Link> · <a href={brand.socials.x} target="_blank" rel="noopener noreferrer" className="underline">X</a> · <a href={brand.socials.github} target="_blank" rel="noopener noreferrer" className="underline">GitHub</a>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+            <span>{brand.legal.notAffiliated}</span>
+            <nav className="flex flex-wrap gap-5" aria-label="Footer">
+              <Link to="/how-it-works" className="hover:text-ink">How it works</Link><Link to="/docs/risk" className="hover:text-ink">Risks</Link><Link to="/docs/terms" className="hover:text-ink">Terms</Link>
+              <a href={brand.socials.x} target="_blank" rel="noopener noreferrer" className="hover:text-ink">X</a><a href={brand.socials.github} target="_blank" rel="noopener noreferrer" className="hover:text-ink">GitHub</a>
+            </nav>
+          </div>
         </footer>
       </div>
 

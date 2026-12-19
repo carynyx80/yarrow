@@ -23,7 +23,7 @@ export default function Proof() {
           <div className="grid gap-4 md:grid-cols-3">
             <Card><Eyebrow>Reserves cover ledger</Eyebrow><div className="mt-3 flex items-center gap-3"><span className="display-m">{p.data.solvent ? "Yes" : "No"}</span><Badge tone={p.data.solvent ? "safe" : "danger"}>{p.data.solvent ? "covered" : "shortfall"}</Badge></div><p className="mt-2 text-[13px] text-faint">Company wallet balance ≥ shielded notes outstanding + Safe balances + unclaimed stealth credits + unpaid payouts, per asset.</p></Card>
             <Card><Eyebrow>Ledger hash chain</Eyebrow><div className="mt-3 flex items-center gap-3"><span className="mono text-[18px]">{p.data.ledger.count}</span><span className="text-muted">entries</span><Badge tone={p.data.ledger.ok ? "safe" : "danger"}>{p.data.ledger.ok ? "intact" : "broken"}</Badge></div><div className="mt-2"><HashBlock h={p.data.ledger.head} /></div></Card>
-            <Card><Eyebrow>Company wallet</Eyebrow><div className="mt-3"><Addr a={p.data.companyWallet} /></div><p className="mt-2 text-[13px] text-faint">Payouts: {p.data.autoPayout ? "sent automatically" : "sent by the operator"} · {Object.entries(p.data.payouts).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(" · ") || "none yet"}</p></Card>
+            <Card><Eyebrow>Company wallet</Eyebrow><div className="mt-3"><Addr a={p.data.companyWallet} /></div><p className="mt-2 text-[13px] text-faint">Payouts: {p.data.autoPayout ? "sent automatically" : "sent by the operator"}. {Object.entries(p.data.payouts).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", ") || "None yet."}</p></Card>
           </div>
 
           <Card>
@@ -34,7 +34,7 @@ export default function Proof() {
                 <tbody>{p.data.reserves.map((r) => (
                   <tr key={r.address} className="border-t border-line">
                     <td className="py-3 font-semibold">{r.symbol}</td>
-                    <td className="mono py-3 text-right">{r.held === null ? "—" : fmtUnits(r.held, r.decimals)}</td>
+                    <td className="mono py-3 text-right">{r.held === null ? "Unavailable" : fmtUnits(r.held, r.decimals)}</td>
                     <td className="mono py-3 text-right">{fmtUnits(r.owed, r.decimals)}</td>
                     <td className="py-3 text-right"><Badge tone={r.covered === false ? "danger" : "safe"}>{r.covered === false ? "short" : "ok"}</Badge></td>
                   </tr>))}</tbody>
@@ -43,15 +43,15 @@ export default function Proof() {
           </Card>
 
           <Card>
-            <Eyebrow>Shielded pools · anonymity sets</Eyebrow>
+            <Eyebrow>Private Cash pools</Eyebrow>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {p.data.pool.map((d) => (
                 <div key={d.denomId} className="rounded-[10px] border border-line p-3">
                   <div className="mono">{d.label} <span className="text-faint">{d.symbol}</span></div>
-                  <div className="mono-s mt-1 text-muted">{d.deposits} in · {d.withdrawals} out</div>
+                  <div className="mono-s mt-1 text-muted">{d.deposits} deposits, {d.withdrawals} withdrawals</div>
                 </div>))}
             </div>
-            <p className="mt-4 text-[13px] text-faint">Proof soundness depends on the trusted setup. This setup was run by the operator (two contributions per phase plus a public beacon), not a multi-party ceremony. <a className="underline" href="/zk/verification_key.json">Verification key</a> · <a className="underline" href="/docs/security">Details</a></p>
+            <p className="mt-4 text-[13px] text-faint">Proof soundness depends on the trusted setup. This setup was run by the operator (two contributions per phase plus a public beacon), not a multi-party ceremony. <a className="underline" href="/zk/verification_key.json">Verification key</a> and <a className="underline" href="/docs/security">Details</a></p>
           </Card>
 
           <div className="grid gap-4 md:grid-cols-2">

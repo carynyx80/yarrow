@@ -75,7 +75,7 @@ export function ScrollStory() {
             <div className="relative h-[2px] flex-1 overflow-hidden rounded bg-line" aria-hidden="true">
               <i className="absolute inset-y-0 left-0 bg-accent" style={{ width: `${(t / DURATION) * 100}%` }} />
             </div>
-            <span className="mono-s text-faint">{t < 0.5 ? "Scroll ↓" : `${t.toFixed(1)}s`}</span>
+            <span className="mono-s text-faint">{t < 0.5 ? "Scroll to play" : `${Math.round((t / DURATION) * 100)}%`}</span>
           </div>
         </div>
       </div>
@@ -91,7 +91,7 @@ function Head({ onWatch }: { onWatch: () => void }) {
         <div className="eyebrow">The story</div>
         <h2 className="display-l mt-2">Scroll through how it works.</h2>
       </div>
-      <Button variant="ghost" size="sm" onClick={onWatch}>▶ Watch with sound · 68s</Button>
+      <Button variant="ghost" size="sm" onClick={onWatch}>Watch with sound</Button>
     </div>
   );
 }

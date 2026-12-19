@@ -57,7 +57,7 @@ export default function SafeCancel() {
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <Eyebrow>Withdrawal #{d.requestId} · Safe {short(d.vault)}</Eyebrow>
+            <Eyebrow>Withdrawal #{d.requestId}, Safe {short(d.vault)}</Eyebrow>
             <div className="num-hero mt-2 break-words">{amount}</div>
           </div>
           <Badge tone={status === "pending" ? "warn" : status === "cancelled" ? "safe" : "neutral"}>{status}</Badge>

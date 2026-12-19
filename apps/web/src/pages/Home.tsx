@@ -52,7 +52,7 @@ export default function Home() {
           {!unlocked ? <div className="mt-3"><p className="text-muted">Notes are locked on this device.</p><Link to="/cash/notes"><Button className="mt-3" size="sm" variant="ghost">Unlock notes</Button></Link></div> : (
             <div className="mt-3 space-y-1">
               <div className="num-hero">{fmtUnits(totals.USDG, 6)} <span className="text-[16px] text-muted">USDG</span></div>
-              <div className="mono text-muted">{fmtUnits(totals.WETH, 18)} WETH · {notes.length} unspent note{notes.length === 1 ? "" : "s"}</div>
+              <div className="mono text-muted">{fmtUnits(totals.WETH, 18)} WETH, {notes.length} unspent note{notes.length === 1 ? "" : "s"}</div>
             </div>)}
         </Card>
         <Card className="md:col-span-3" lift>

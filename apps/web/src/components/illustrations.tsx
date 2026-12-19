@@ -32,19 +32,11 @@ const Lock = ({ x, y, c = A }: { x: number; y: number; c?: string }) => (
 /** Landing hero: a yarrow plant on a ridge, chain blocks behind, a protective ring. */
 export function HeroArt() {
   return (
-    <Frame label="A yarrow flower in front of a line of chain blocks, inside a protective ring" w={560} h={440}>
+    <Frame label="A yarrow flower inside a protective ring" w={560} h={440}>
       <circle cx="280" cy="220" r="178" stroke={A} strokeOpacity=".35" />
       <circle cx="280" cy="220" r="150" stroke={L} strokeDasharray="2 6" />
       {Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * Math.PI * 2, r1 = 184, r2 = i % 4 === 0 ? 198 : 190;
         return <line key={i} x1={280 + Math.cos(a) * r1} y1={220 + Math.sin(a) * r1} x2={280 + Math.cos(a) * r2} y2={220 + Math.sin(a) * r2} stroke={A} strokeOpacity={i % 4 === 0 ? ".6" : ".3"} />; })}
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <g key={i} opacity={0.25 + (i % 3) * 0.12}>
-          <rect x={58 + i * 76} y={150} width="56" height="40" rx="8" fill={R} stroke={LS} />
-          <line x1={66 + i * 76} y1={164} x2={100 + i * 76} y2={164} stroke={F} />
-          <line x1={66 + i * 76} y1={174} x2={90 + i * 76} y2={174} stroke={F} />
-          {i < 5 && <line x1={114 + i * 76} y1={170} x2={134 + i * 76} y2={170} stroke={LS} strokeWidth="2" />}
-        </g>
-      ))}
       <path d="M70 330 C160 300 220 312 280 306 C350 300 420 296 490 326 L490 360 L70 360Z" fill="url(#fadeA)" />
       <path d="M70 330 C160 300 220 312 280 306 C350 300 420 296 490 326" stroke={A} strokeOpacity=".5" />
       <g transform="translate(280 214) scale(3) translate(-32 -34)">
@@ -53,8 +45,6 @@ export function HeroArt() {
         <path d={LEAF} stroke={A} strokeWidth="1.8" strokeLinecap="round" strokeOpacity=".7" />
         {FLORETS.map((f, i) => <circle key={i} cx={f.x} cy={f.y} r={f.r} fill={A} fillOpacity={f.o} />)}
       </g>
-      <g transform="translate(404 92)"><rect width="104" height="34" rx="17" fill={S} stroke={LS} /><circle cx="18" cy="17" r="5" fill={SAFE} /><Txt x={30} y={22} c={T} s={12} w={600}>Chain 4663</Txt></g>
-      <g transform="translate(52 92)"><rect width="118" height="34" rx="17" fill={S} stroke={LS} /><Lock x={12} y={6} /><Txt x={36} y={22} c={T} s={12} w={600}>Notes local</Txt></g>
     </Frame>
   );
 }
@@ -71,17 +61,17 @@ export function DepositArt() {
       </Box>
       <path d="M186 180 H372" stroke={A} strokeWidth="2" markerEnd="url(#arrow)" />
       <Box x={204} y={118} w={150} h={44} r={10} fill={R} stroke={LS}>
-        <Txt x={216} y={136} c={F} s={10} w={700}>TAG</Txt>
-        <Txt x={216} y={152} c={A} s={12} m>ca1f0001 · 0x1c…e9</Txt>
+        <Txt x={216} y={136} c={F} s={10} w={700}>PRIVATE TAG</Txt>
+        <Txt x={216} y={152} c={A} s={12}>Links it to your note</Txt>
       </Box>
-      <Txt x={279} y={208} c={M} s={11} a="middle">ERC-20 transfer + 36 bytes</Txt>
+      <Txt x={279} y={208} c={M} s={11} a="middle">One token transfer</Txt>
       <Box x={382} y={96} w={150} h={168}>
         <Txt x={400} y={126} c={F} s={11} w={700}>COMPANY WALLET</Txt>
-        <Txt x={400} y={144} c={M} s={11} m>0x54d6…0d16</Txt>
+        <Txt x={400} y={144} c={M} s={11}>Verified on chain</Txt>
         {[0, 1, 2, 3].map((i) => <g key={i}><rect x="400" y={160 + i * 22} width="114" height="16" rx="5" fill={i === 3 ? A : R} fillOpacity={i === 3 ? 0.25 : 1} stroke={i === 3 ? A : L} />
-          <Txt x={408} y={172 + i * 22} c={i === 3 ? T : F} s={10} m>{i === 3 ? "leaf #n  ✓ verified" : `leaf #${i}`}</Txt></g>)}
+          <Txt x={408} y={172 + i * 22} c={i === 3 ? T : F} s={10} m>{i === 3 ? "Your deposit" : "Deposit"}</Txt></g>)}
       </Box>
-      <Txt x={280} y={316} c={F} s={12} a="middle">The server checks the receipt, the amount and the tag over RPC before it adds your leaf.</Txt>
+      <Txt x={280} y={316} c={F} s={12} a="middle">Yarrow checks the transfer on Robinhood Chain before it counts your deposit.</Txt>
     </Frame>
   );
 }
@@ -91,21 +81,21 @@ export function NoteArt() {
   return (
     <Frame label="A note made of a secret and a nullifier, stored encrypted in your browser">
       <Box x={60} y={64} w={300} h={200} r={18} fill={S} stroke={LS}>
-        <Txt x={84} y={98} c={F} s={11} w={700}>NOTE · 100 USDG</Txt>
-        <Txt x={84} y={128} c={T} s={13} m>yarrownote-v1-3xQf…h7Lp</Txt>
+        <Txt x={84} y={98} c={F} s={11} w={700}>PRIVATE NOTE</Txt>
+        <Txt x={84} y={128} c={T} s={15} w={600}>100 USDG</Txt>
         <line x1="84" y1="146" x2="336" y2="146" stroke={L} />
-        <Txt x={84} y={172} c={M} s={11}>secret</Txt><rect x="160" y="160" width="170" height="16" rx="5" fill={R} />
-        <Txt x={84} y={200} c={M} s={11}>nullifier</Txt><rect x="160" y="188" width="170" height="16" rx="5" fill={R} />
-        <Txt x={84} y={236} c={A} s={11} m>commitment = Poseidon(n, s)</Txt>
+        <Txt x={84} y={172} c={M} s={11}>Secret</Txt><rect x="160" y="160" width="170" height="16" rx="5" fill={R} />
+        <Txt x={84} y={200} c={M} s={11}>Spend key</Txt><rect x="160" y="188" width="170" height="16" rx="5" fill={R} />
+        <Txt x={84} y={236} c={A} s={11}>Kept only in your browser</Txt>
       </Box>
       <path d="M360 164 H410" stroke={M} strokeDasharray="4 4" markerEnd="url(#arrowM)" />
       <Box x={418} y={104} w={112} h={120} r={16} fill={R} stroke={LS}>
         <rect x="446" y="122" width="56" height="40" rx="6" fill={S} stroke={L} /><line x1="446" y1="132" x2="502" y2="132" stroke={L} />
         <Lock x={466} y={170} />
-        <Txt x={474} y={212} c={M} s={10} a="middle">AES-GCM</Txt>
+        <Txt x={474} y={212} c={M} s={10} a="middle">Encrypted</Txt>
       </Box>
-      <Txt x={474} y={248} c={F} s={11} a="middle">this browser only</Txt>
-      <Txt x={280} y={314} c={F} s={12} a="middle">Whoever holds the note string can withdraw it. Back it up; nobody can restore it.</Txt>
+      <Txt x={474} y={248} c={F} s={11} a="middle">On this device</Txt>
+      <Txt x={280} y={314} c={F} s={12} a="middle">Whoever holds the note can withdraw it, so keep a backup.</Txt>
     </Frame>
   );
 }
@@ -115,7 +105,7 @@ export function PoolArt() {
   const leaves = Array.from({ length: 8 }, (_, i) => 52 + i * 64);
   return (
     <Frame label="Identical deposits become leaves of a Merkle tree; a single root summarises them all">
-      <circle cx="280" cy="56" r="20" fill={A} /><Txt x={280} y={61} c={BG} s={12} a="middle" w={700}>root</Txt>
+      <circle cx="280" cy="56" r="14" fill={A} />
       {[0, 1].map((i) => <line key={i} x1="280" y1="76" x2={152 + i * 256} y2="118" stroke={LS} />)}
       {[0, 1].map((i) => <circle key={i} cx={152 + i * 256} cy="128" r="11" fill={R} stroke={A} />)}
       {[0, 1, 2, 3].map((i) => <line key={i} x1={152 + Math.floor(i / 2) * 256} y1="139" x2={84 + i * 128} y2="180" stroke={LS} />)}
@@ -127,8 +117,7 @@ export function PoolArt() {
           <Txt x={x + 20} y={260} c={i === 5 ? T : M} s={10} a="middle" m>100</Txt>
         </g>
       ))}
-      <Txt x={280} y={312} c={F} s={12} a="middle">Every deposit in a pool is the same size, so amounts don't tell them apart.</Txt>
-      <Txt x={280} y={332} c={F} s={12} a="middle">More deposits in a pool means more cover for each one.</Txt>
+      <Txt x={280} y={316} c={F} s={12} a="middle">Every deposit in a pool is the same size, so no amount stands out.</Txt>
     </Frame>
   );
 }
@@ -139,8 +128,8 @@ export function WithdrawArt() {
     <Frame label="Your browser builds a zero-knowledge proof; the server verifies it and pays a fresh address without learning which deposit it was">
       <Box x={24} y={112} w={140} h={120}>
         <Txt x={42} y={142} c={F} s={11} w={700}>YOUR BROWSER</Txt>
-        <rect x="42" y="156" width="104" height="22" rx="6" fill={R} /><Txt x={52} y={171} c={M} s={10} m>note + path</Txt>
-        <Txt x={42} y={208} c={A} s={11} w={600}>Groth16 · ~1 s</Txt>
+        <rect x="42" y="156" width="104" height="22" rx="6" fill={R} /><Txt x={52} y={171} c={M} s={10}>Your note</Txt>
+        <Txt x={42} y={208} c={A} s={11} w={600}>Builds a proof</Txt>
       </Box>
       <path d="M170 172 H226" stroke={A} strokeWidth="2" markerEnd="url(#arrow)" />
       <g transform="translate(280 172)">
@@ -148,17 +137,17 @@ export function WithdrawArt() {
         <circle r="36" stroke={A} strokeOpacity=".4" strokeDasharray="3 4" />
         <path d="M-14 0 l10 10 l20 -22" stroke={SAFE} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
       </g>
-      <Txt x={280} y={244} c={M} s={11} a="middle">proof verified</Txt>
-      <Txt x={280} y={262} c={F} s={10} a="middle" m>nullifier marked spent</Txt>
+      <Txt x={280} y={244} c={M} s={11} a="middle">Proof checked</Txt>
+      <Txt x={280} y={262} c={F} s={10} a="middle">Note marked as spent</Txt>
       <path d="M334 172 H390" stroke={A} strokeWidth="2" markerEnd="url(#arrow)" />
       <Box x={396} y={112} w={140} h={120}>
         <Txt x={414} y={142} c={F} s={11} w={700}>FRESH ADDRESS</Txt>
         <rect x="414" y="156" width="104" height="22" rx="6" fill={R} /><Txt x={424} y={171} c={T} s={10} m>99.75 USDG</Txt>
-        <Txt x={414} y={208} c={M} s={11}>0.25% fee</Txt>
+        <Txt x={414} y={208} c={M} s={11}>After 0.25% fee</Txt>
       </Box>
       <path d="M94 240 C 94 312, 466 312, 466 240" stroke={D} strokeOpacity=".7" strokeDasharray="5 6" />
       <g transform="translate(280 300)"><circle r="12" fill={BG} stroke={D} /><path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke={D} strokeWidth="2" /></g>
-      <Txt x={280} y={340} c={F} s={12} a="middle">The proof shows a valid unspent note exists without revealing which one.</Txt>
+      <Txt x={280} y={340} c={F} s={12} a="middle">The proof shows you own a deposit without revealing which one.</Txt>
     </Frame>
   );
 }
@@ -178,15 +167,15 @@ export function SafeDelayArt() {
         <circle r="54" stroke={L} strokeWidth="6" fill="none" />
         <circle r="54" stroke={W} strokeWidth="6" fill="none" strokeDasharray={`${2 * Math.PI * 54 * 0.6} 999`} transform="rotate(-90)" strokeLinecap="round" />
         <circle r="40" fill={S} />
-        <Txt x={0} y={-2} c={T} s={14} a="middle" m>09:36:12</Txt>
+        <Txt x={0} y={-2} c={T} s={15} a="middle" w={600}>24 hours</Txt>
         <Txt x={0} y={16} c={F} s={10} a="middle">left</Txt>
       </g>
-      <Txt x={70} y={214} c={F} s={11} a="middle">signed by owner</Txt>
-      <Txt x={280} y={248} c={F} s={11} a="middle">1 hour – 7 days, your choice</Txt>
-      <Txt x={490} y={214} c={F} s={11} a="middle">3-day window</Txt>
+      <Txt x={70} y={214} c={F} s={11} a="middle">You sign</Txt>
+      <Txt x={280} y={248} c={F} s={11} a="middle">You choose 1 hour to 7 days</Txt>
+      <Txt x={490} y={214} c={F} s={11} a="middle">Funds are paid</Txt>
       <path d="M262 260 C 240 290, 200 296, 160 296" stroke={D} strokeDasharray="4 5" markerEnd="url(#arrowM)" />
       <Box x={40} y={278} w={118} h={36} r={18} fill={S} stroke={D}><Txt x={99} y={301} c={D} s={12} a="middle" w={600}>Cancel</Txt></Box>
-      <Txt x={360} y={302} c={M} s={12} a="middle">A stolen wallet key can't pay out instantly. You have time to react.</Txt>
+      <Txt x={360} y={302} c={M} s={12} a="middle">A stolen key can't pay out instantly.</Txt>
     </Frame>
   );
 }
@@ -199,28 +188,27 @@ export function RecoveryArt() {
         <Txt x={42} y={98} c={F} s={11} w={700}>RECOVERY WORDS</Txt>
         {Array.from({ length: 12 }, (_, i) => <g key={i}><rect x={42 + (i % 3) * 50} y={112 + Math.floor(i / 3) * 30} width="44" height="22" rx="6" fill={R} stroke={L} />
           <Txt x={64 + (i % 3) * 50} y={127 + Math.floor(i / 3) * 30} c={F} s={9} a="middle" m>{i + 1}</Txt></g>)}
-        <Txt x={42} y={246} c={M} s={10}>+12 more · kept offline</Txt>
+        <Txt x={42} y={246} c={M} s={10}>Kept offline</Txt>
       </Box>
       <path d="M206 160 H246" stroke={A} strokeWidth="2" markerEnd="url(#arrow)" />
       <g transform="translate(254 98)">
         {[0, 1, 2].map((r) => <g key={r}>{Array.from({ length: 6 }, (_, i) => <rect key={i} x={i * 14} y={r * 42} width="10" height="10" rx="2" fill={A} fillOpacity={0.25 + i * 0.13} />)}
           <path d={`M0 ${r * 42 + 20} H80`} stroke={LS} strokeDasharray="2 3" /></g>)}
-        <Txt x={40} y={142} c={A} s={11} a="middle" m>WOTS+</Txt>
+        <Txt x={40} y={142} c={A} s={11} a="middle">Signs</Txt>
       </g>
       <path d="M346 160 H386" stroke={A} strokeWidth="2" markerEnd="url(#arrow)" />
       <Box x={392} y={70} w={146} h={80}>
         <g transform="translate(410 92)"><path d="M12 0 V36 M0 6 L24 30 M24 6 L0 30 M-2 18 H26" stroke={I} strokeWidth="2.4" strokeLinecap="round" /></g>
         <Txt x={448} y={106} c={T} s={13} w={600}>Freeze</Txt>
-        <Txt x={448} y={124} c={F} s={10}>cancels pending</Txt>
+        <Txt x={448} y={124} c={F} s={10}>Stops requests</Txt>
       </Box>
       <Box x={392} y={170} w={146} h={86}>
         <Txt x={410} y={196} c={T} s={13} w={600}>Sweep</Txt>
-        <Txt x={410} y={214} c={F} s={10}>everything to your</Txt>
-        <Txt x={410} y={228} c={F} s={10}>backup address</Txt>
+        <Txt x={410} y={214} c={F} s={10}>Moves funds to</Txt>
+        <Txt x={410} y={228} c={F} s={10}>your backup</Txt>
         <path d="M410 242 H520" stroke={SAFE} strokeWidth="2" markerEnd="url(#arrow)" />
       </Box>
-      <Txt x={280} y={306} c={F} s={12} a="middle">Hash-based signatures are believed to resist quantum attacks. Each one-time leaf is used once,</Txt>
-      <Txt x={280} y={324} c={F} s={12} a="middle">then you rotate to a fresh key before unfreezing.</Txt>
+      <Txt x={280} y={312} c={F} s={12} a="middle">Your recovery words never leave your hands.</Txt>
     </Frame>
   );
 }
@@ -239,10 +227,10 @@ export function ReservesArt() {
       {[0, 1, 2].map((i) => <rect key={i} x={90 + i * 22} y={164 - (i % 2) * 8} width="18" height={14 + (i % 2) * 8} rx="3" fill={A} fillOpacity={0.6 + i * 0.12} />)}
       <rect x="420" y="160" width="40" height="10" rx="3" fill={LS} />
       <Txt x={120} y={222} c={T} s={13} a="middle" w={600}>Held on-chain</Txt>
-      <Txt x={120} y={240} c={F} s={11} a="middle">company wallet balances</Txt>
+      <Txt x={120} y={240} c={F} s={11} a="middle">In the company wallet</Txt>
       <Txt x={440} y={214} c={T} s={13} a="middle" w={600}>Owed</Txt>
-      <Txt x={440} y={232} c={F} s={11} a="middle">notes · Safes · payouts</Txt>
-      <Txt x={280} y={318} c={F} s={12} a="middle">The Proof page reads both sides live. Anyone can check them.</Txt>
+      <Txt x={440} y={232} c={F} s={11} a="middle">To all users</Txt>
+      <Txt x={280} y={318} c={F} s={12} a="middle">Both sides are public and checked live.</Txt>
     </Frame>
   );
 }

@@ -68,7 +68,7 @@ export default function Simulator() {
   return (
     <div>
       <AlertStack toasts={s.toasts} />
-      <PageHeader eyebrow="Simulator · example numbers" title="A thief just stole your wallet key."
+      <PageHeader eyebrow="Simulator, example numbers only" title="A thief just stole your wallet key."
         actions={<>
           <Badge tone="info">Simulation</Badge>
           <Button variant="ghost" size="sm" onClick={toggleMute} aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"}>
@@ -104,7 +104,7 @@ export default function Simulator() {
                       {frozen ? "Safe frozen" : s.phase === "draining" ? "Delay over" : s.reqShown ? "Under attack" : "Simulation starting"}
                     </span>
                   </div>
-                  <SpeedChip label={s.fast ? `×${FAST} · ${speedLabel(s.delayIdx, true)}` : speedLabel(s.delayIdx, false)} fast={s.fast} />
+                  <SpeedChip label={s.fast ? `×${FAST}, ${speedLabel(s.delayIdx, true)}` : speedLabel(s.delayIdx, false)} fast={s.fast} />
                 </div>
 
                 <div className="mt-4 sm:mt-5"><Clock total={d.s} elapsed={s.elapsed} mode={clockMode} size={wide ? 248 : 184} /></div>
@@ -147,7 +147,7 @@ export default function Simulator() {
             {s.phase === "breach" && !s.reqShown && (
               <motion.div key="breach" className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-bg/90 px-6 text-center backdrop-blur-[6px]"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.35, ease: EASE }} data-testid="sim-breach">
-                <motion.div className="mono-s text-danger" initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.15, duration: 0.4 }}>02:14 · SIMULATED</motion.div>
+                <motion.div className="mono-s text-danger" initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.15, duration: 0.4 }}>02:14, simulated</motion.div>
                 <motion.div className="display-m mt-3 max-w-md [text-wrap:balance]" initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.3, duration: 0.5, ease: EASE }}>
                   Someone is signing with your wallet key.
                 </motion.div>

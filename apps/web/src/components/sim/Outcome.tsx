@@ -50,14 +50,14 @@ export function Outcome({ s, delay, onReplay, onSetup }: { s: Sim; delay: number
 
       <div className="mt-6 grid grid-cols-3 gap-2">
         {won ? <>
-          <Stat i={0} label="Reaction" value={s.reactionMs != null ? secs(s.reactionMs) : "—"}
+          <Stat i={0} label="Reaction" value={s.reactionMs != null ? secs(s.reactionMs) : "None"}
             extra={s.newBest ? <Badge tone="safe">New best</Badge> : s.best != null ? <span className="text-[12px] text-faint">Best {secs(s.best)}</span> : undefined} />
           <Stat i={1} label="To spare" value={dur(left)} />
           <Stat i={2} label="Cancels" value={String(s.cancels)} />
         </> : <>
           <Stat i={0} label="Cancels" value={String(s.cancels)} />
           <Stat i={1} label="Requests" value={String(s.reqNo)} />
-          <Stat i={2} label="Best" value={s.best != null ? secs(s.best) : "—"} />
+          <Stat i={2} label="Best" value={s.best != null ? secs(s.best) : "None"} />
         </>}
       </div>
 

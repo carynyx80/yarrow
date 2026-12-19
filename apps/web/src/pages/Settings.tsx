@@ -112,7 +112,7 @@ export default function Settings({ onReplayIntro }: { onReplayIntro: () => void 
         <PassphraseCard />
         <Card className="md:col-span-2"><Eyebrow>Network</Eyebrow>
           <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div><dt className="label text-faint">Chain</dt><dd className="mono">{CHAIN.name} · {CHAIN.id}</dd></div>
+            <div><dt className="label text-faint">Chain</dt><dd className="mono">{CHAIN.name} ({CHAIN.id})</dd></div>
             <div><dt className="label text-faint">RPC</dt><dd className="mono break-all">{CHAIN.rpc}</dd></div>
             <div><dt className="label text-faint">Explorer</dt><dd className="mono break-all">{CHAIN.explorer}</dd></div>
             <div><dt className="label text-faint">Company wallet</dt><dd><Addr a={COMPANY_WALLET} /></dd></div>

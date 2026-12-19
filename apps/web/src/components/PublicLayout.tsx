@@ -15,7 +15,7 @@ const LINKS = [
 export function PublicLayout({ title, children }: { title?: string; children: ReactNode }) {
   const loc = useLocation();
   const [open, setOpen] = useState(false);
-  useEffect(() => { document.title = title ? `${title} · ${brand.name}` : `${brand.name} · ${brand.tagline}`; }, [title]);
+  useEffect(() => { document.title = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`; }, [title]);
   useEffect(() => { setOpen(false); if (!loc.hash) window.scrollTo(0, 0); }, [loc.pathname, loc.hash]);
   return (
     <div className="min-h-dvh bg-bg text-ink">

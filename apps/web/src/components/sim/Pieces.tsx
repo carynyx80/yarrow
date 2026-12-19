@@ -25,7 +25,7 @@ export function AlertStack({ toasts }: { toasts: Toast[] }) {
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface"><Mark size={22} /></div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[.12em] text-faint">{brand.name} · Safe alert</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[.12em] text-faint">{brand.name} Safe alert</span>
                 <span className="flex items-center gap-1.5 text-[11px] text-faint"><span className={`h-1.5 w-1.5 rounded-full ${t.tone === "danger" ? "bg-danger" : t.tone === "warn" ? "bg-warn" : "bg-safe"}`} />now</span>
               </div>
               <div className="mt-0.5 text-[14px] font-semibold leading-5">{t.title}</div>
@@ -59,7 +59,7 @@ export function RequestCard({ no, status, shakeKey }: { no: number; status: ReqS
       <div className={`mt-2 flex flex-wrap items-baseline gap-x-2 ${status === "cancelled" || status === "swept" ? "text-faint line-through decoration-1" : ""}`}>
         <span className="mono text-[15px]">{fmtUsdg(EXAMPLE.usdg)} USDG</span><span className="text-faint">+</span><span className="mono text-[15px]">{fmtEth(EXAMPLE.eth)} ETH</span>
       </div>
-      <div className="mt-1 text-[13px] text-muted">to <span className="mono text-danger/90">{EXAMPLE.thief}</span> · signed with your stolen wallet key</div>
+      <div className="mt-1 text-[13px] text-muted">to <span className="mono text-danger/90">{EXAMPLE.thief}</span>, signed with your stolen wallet key</div>
     </motion.div>
   );
 }

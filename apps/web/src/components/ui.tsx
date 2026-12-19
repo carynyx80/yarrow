@@ -52,7 +52,7 @@ export function Copy({ text, label = "Copy" }: { text: string; label?: string })
   );
 }
 export function Addr({ a, link = true }: { a?: string | null; link?: boolean }) {
-  if (!a) return <span className="mono text-faint">—</span>;
+  if (!a) return <span className="text-faint">Not set</span>;
   return (
     <span className="inline-flex items-center gap-1.5 align-middle">
       {link ? <a href={`${CHAIN.explorer}/address/${a}`} target="_blank" rel="noreferrer" title={a} className="mono underline decoration-line underline-offset-4 hover:decoration-accent">{short(a)}</a>
@@ -61,7 +61,7 @@ export function Addr({ a, link = true }: { a?: string | null; link?: boolean }) 
     </span>
   );
 }
-export const TxLink = ({ h }: { h?: string | null }) => h ? <a className="mono underline decoration-line underline-offset-4 hover:decoration-accent" href={`${CHAIN.explorer}/tx/${h}`} target="_blank" rel="noreferrer" title={h}>{short(h)}</a> : <span className="mono text-faint">—</span>;
+export const TxLink = ({ h }: { h?: string | null }) => h ? <a className="mono underline decoration-line underline-offset-4 hover:decoration-accent" href={`${CHAIN.explorer}/tx/${h}`} target="_blank" rel="noreferrer" title={h}>{short(h)}</a> : <span className="text-faint">Pending</span>;
 export const HashBlock = ({ h }: { h: string }) => <span className="mono-s break-all text-muted" title={h}>{group4(h)}</span>;
 
 export const Skeleton = ({ className = "h-5 w-full" }: { className?: string }) => <div className={`shimmer ${className}`} aria-hidden />;

@@ -36,6 +36,7 @@
 html, body { background: var(--bg); color: var(--text); }
 body { font-family: var(--font-ui); font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
 .display-xl { font-family: var(--font-display); font-weight: 400; font-size: 52px; line-height: 52px; letter-spacing: -0.02em; margin-left: -0.04em; }
 .display-l { font-family: var(--font-display); font-weight: 400; font-size: 38px; line-height: 40px; letter-spacing: -0.015em; margin-left: -0.04em; }
 .display-m { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 32px; letter-spacing: -0.01em; }

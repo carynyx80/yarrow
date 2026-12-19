@@ -30,7 +30,7 @@ export default function Cash() {
         </div>
       </NotesGate>
       <Card>
-        <div className="flex items-center justify-between"><Eyebrow>Anonymity sets</Eyebrow><Link to="/cash/notes" className="label text-accent underline">Manage notes</Link></div>
+        <div className="flex items-center justify-between"><Eyebrow>Pool sizes</Eyebrow><Link to="/cash/notes" className="label text-accent underline">Manage notes</Link></div>
         {d.loading ? <div className="mt-4"><LoadingRows /></div> : d.error ? <div className="mt-4"><ErrorState error={d.error} retry={d.reload} /></div> : (
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {d.data!.map((x) => (

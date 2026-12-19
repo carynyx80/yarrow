@@ -83,7 +83,7 @@ function GuardianDrawer({ open, onClose, vault, g, sign, reload }: { open: boole
     return <ul className="mt-3 space-y-2">{xs.map((s) => (
       <li key={s.id} className="flex items-center justify-between gap-3 rounded-[10px] border border-line px-3 py-2">
         <span className="min-w-0">
-          <span className="mono block truncate text-[13px]">{s.label}{s.endpointHash && s.endpointHash === mine ? " · this browser" : ""}</span>
+          <span className="mono block truncate text-[13px]">{s.label}{s.endpointHash && s.endpointHash === mine ? " (this browser)" : ""}</span>
           <span className="mono-s text-faint">{s.lastStatus === "failed" ? <span className="text-danger">last delivery failed</span> : s.lastSentAt ? `last sent ${new Date(s.lastSentAt).toLocaleString()}` : "no alerts sent yet"}</span>
         </span>
         <Button size="sm" variant="ghost" busy={busy === `rm${s.id}`} onClick={() => remove(s)}>Remove</Button>

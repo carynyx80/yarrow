@@ -9,7 +9,7 @@ export function Setup({ delayIdx, setDelay, onStart, best }: { delayIdx: number;
   const reduce = useReducedMotion();
   return (
     <motion.div initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }} data-testid="sim-setup">
-      <div className="eyebrow">Step 1 · Your Safe's delay</div>
+      <div className="eyebrow">Step 1: your Safe's delay</div>
       <p className="mt-2 text-[14px] text-muted">Every owner withdrawal waits this long before it can execute. Real Safes allow {DELAYS[0].label} to {DELAYS[2].label}.</p>
       <div role="radiogroup" aria-label="Withdrawal delay" className="mt-4 grid grid-cols-3 gap-2">
         {DELAYS.map((d, i) => {
@@ -29,7 +29,7 @@ export function Setup({ delayIdx, setDelay, onStart, best }: { delayIdx: number;
       <div className="mt-3 text-[12px] text-faint">The clock runs fast: <span className="mono-s text-muted">{speedLabel(delayIdx, false)}</span>.</div>
 
       <div className="mt-6 rounded-[12px] border border-line bg-raised/40 p-4">
-        <div className="eyebrow">Step 2 · What happens next</div>
+        <div className="eyebrow">Step 2: what happens next</div>
         <p className="mt-2 text-[14px] text-muted">Someone has your wallet key and requests a full withdrawal. You get the alert. Race the clock: cancel the request, freeze and sweep with your recovery words, or do nothing.</p>
       </div>
 

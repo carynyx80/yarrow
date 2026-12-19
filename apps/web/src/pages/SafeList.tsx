@@ -20,7 +20,7 @@ export default function SafeList() {
             {r.data.vaults.map((v) => (
               <Link key={v.id} to={`/safe/${v.id}`}><Card lift>
                 <div className="flex items-center justify-between"><span className="mono text-[15px]">{short(v.id)}</span><Badge tone={v.state === "frozen" ? "danger" : "safe"}>{v.state}</Badge></div>
-                <div className="mt-3 text-muted">Delay {humanDelay(v.delay)} · created {new Date(v.created_at).toLocaleDateString()}</div>
+                <div className="mt-3 text-muted">Delay {humanDelay(v.delay)}, created {new Date(v.created_at).toLocaleDateString()}</div>
               </Card></Link>
             ))}
           </div>

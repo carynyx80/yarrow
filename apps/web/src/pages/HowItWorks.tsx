@@ -10,31 +10,31 @@ type Step = { n: string; title: string; art: React.ReactNode; body: string[]; li
 
 const CASH: Step[] = [
   { n: "01", title: "Deposit a fixed amount", art: <DepositArt />, link: ["/cash/deposit", "Make a deposit"], body: [
-    "Pick an amount: 10 to 5,000 USDG, or 0.01 to 1 WETH. Your browser creates a secret note and sends the transfer from your wallet to the company wallet.",
-    "The transfer carries a short tag with your note's commitment. The server reads the transaction from Robinhood Chain, checks the receiver, the exact amount and the tag, and only then adds your commitment to the pool.",
+    "Pick an amount, from 10 to 5,000 USDG or 0.01 to 1 WETH. Your browser creates a secret note and sends the transfer from your wallet to the company wallet.",
+    "The transfer carries a short private tag that links it to your note. Yarrow reads the transaction on Robinhood Chain, checks the amount and the tag, and only then adds your deposit to the pool.",
   ] },
   { n: "02", title: "Your note stays with you", art: <NoteArt />, link: ["/cash/notes", "See your notes"], body: [
-    "The note is the only key to that deposit. It's stored in this browser, encrypted with a passphrase only you know, and locks itself after 15 minutes idle.",
+    "The note is the only key to that deposit. It is stored in this browser, encrypted with a passphrase only you know, and locks itself after 15 minutes without use.",
     copy.noteBearer,
   ] },
   { n: "03", title: "Your deposit joins the crowd", art: <PoolArt />, body: [
-    "Each pool holds deposits of one size only. Commitments are leaves in a Merkle tree, and the tree's root is a fingerprint of all of them.",
+    "Each pool holds deposits of one size only, so no amount stands out. The more deposits a pool holds, the more cover each one gets.",
     "Waiting before you withdraw, and letting other deposits land in between, makes the link between your deposit and your withdrawal harder to guess.",
   ] },
   { n: "04", title: "Withdraw with a proof", art: <WithdrawArt />, link: ["/cash/send", "Send privately"], body: [
-    "To withdraw, your browser proves in zero knowledge that it knows a note in the tree that hasn't been spent, and names the address to pay. The proof is checked on the server against a pinned verification key.",
-    "A one-time nullifier is recorded so the same note can't be spent twice. You can also pay to a stealth address, so the receiver's main address never appears.",
+    "To withdraw, your browser proves that it holds an unspent note in the pool, and names the address to pay. Yarrow checks the proof without learning which deposit it came from.",
+    "The note is then marked as spent, so it can never be used twice. You can also pay to a private receiving address, so the receiver's main address never appears.",
   ] },
 ];
 
 const SAFE: Step[] = [
   { n: "01", title: "Request, wait, execute", art: <SafeDelayArt />, link: ["/safe/new", "Create a Safe"], body: [
-    "A Safe holds your funds behind a delay you choose, from 1 hour to 7 days. Every withdrawal is signed by your wallet and then waits out that delay before it can execute, within a 3-day window.",
-    "While a request is waiting you can cancel it. Shortening the delay itself takes 48 hours, so a thief can't just remove it.",
+    "A Safe holds your funds behind a delay you choose, from 1 hour to 7 days. Every withdrawal is signed by your wallet and then waits out that delay before it pays.",
+    "While a request is waiting you can cancel it with one tap from the alert. Shortening the delay itself takes 48 hours, so a thief cannot simply remove it.",
   ] },
   { n: "02", title: "Freeze and sweep with your recovery key", art: <RecoveryArt />, link: ["/simulator", "Try the attack simulator"], body: [
-    "When you create a Safe you get 24 recovery words. They make a tree of one-time hash-based signing keys (WOTS+), each used once.",
-    "If something looks wrong, sign a sweep with those words. The Safe freezes, pending requests are cancelled, and everything is queued to your backup address. You then rotate to a fresh recovery key before unfreezing.",
+    "When you create a Safe you get 24 recovery words. Write them down and keep them offline. They are the master key to your Safe.",
+    "If something looks wrong, use those words to freeze the Safe. Every pending request is cancelled and everything is sent to your backup address. Afterwards you set up a fresh recovery key.",
   ] },
 ];
 
@@ -61,7 +61,7 @@ export default function HowItWorks() {
         <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 md:py-20 lg:px-10">
           <div className="eyebrow">How it works</div>
           <h1 className="display-xl mt-4 max-w-4xl">Two tools, one honest ledger.</h1>
-          <p className="body-l measure mt-6 text-muted">Private Cash breaks the on-chain link between where money comes from and where it goes. The Safe puts time between a stolen key and your funds. Both settle against one company wallet on Robinhood Chain.</p>
+          <p className="body-l measure mt-6 text-muted">Private Cash hides the link between where money comes from and where it goes. The Safe puts time between a stolen key and your savings. Both run on Robinhood Chain.</p>
           <nav className="mt-8 flex flex-wrap gap-2" aria-label="On this page">
             <a href="#cash" className="rounded-full border border-line px-4 py-2 text-[14px] text-muted hover:border-line-strong hover:text-ink">Private Cash</a>
             <a href="#safe" className="rounded-full border border-line px-4 py-2 text-[14px] text-muted hover:border-line-strong hover:text-ink">The Safe</a>
@@ -72,7 +72,7 @@ export default function HowItWorks() {
 
       <section id="cash" className="mx-auto max-w-[1200px] scroll-mt-20 px-4 py-20 sm:px-6 lg:px-10">
         <div className="eyebrow">Private Cash</div>
-        <h2 className="display-l mt-3 max-w-2xl">From deposit to private withdrawal in four steps</h2>
+        <h2 className="display-l mt-3 max-w-2xl">Private payments in four steps</h2>
         <div className="mt-14 space-y-24">{CASH.map((s, i) => <StepRow key={s.n} s={s} i={i} />)}</div>
       </section>
 
@@ -92,10 +92,10 @@ export default function HowItWorks() {
             <h2 className="display-l mt-3">Custodial, and open about it</h2>
             <div className="mt-4 space-y-4">
               <p className="body-l text-muted">{copy.modeBanner}</p>
-              <p className="body-l text-muted">Payouts are sent from the company wallet <span className="mono-s break-all text-ink">{COMPANY_WALLET}</span>. Every ledger event is hash-chained, and the Proof page compares on-chain balances with everything owed.</p>
+              <p className="body-l text-muted">Payouts are sent from the company wallet <span className="mono-s break-all text-ink">{COMPANY_WALLET}</span>. Every ledger entry is tamper evident, and the Proof page compares what the wallet holds with everything owed.</p>
               <p className="body-l text-muted">{copy.pqHonest}</p>
             </div>
-            <div className="mt-6 flex flex-wrap gap-2"><Badge tone="warn">Unaudited</Badge><Badge>Operator-run trusted setup</Badge><Badge tone="info">Chain 4663</Badge></div>
+            <div className="mt-6 flex flex-wrap gap-2"><Badge tone="warn">Unaudited</Badge><Badge>Custodial</Badge><Badge tone="info">Robinhood Chain</Badge></div>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/proof"><Button>See live reserves</Button></Link>
               <Link to="/docs/trust"><Button variant="ghost">Full trust model</Button></Link>

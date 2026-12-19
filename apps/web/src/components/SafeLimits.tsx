@@ -107,7 +107,7 @@ function LimitsDrawer({ open, onClose, d, sign, onChanged }: { open: boolean; on
       <div className="space-y-5">
         <p className="text-[14px] text-muted">Lowering a limit or lengthening the fast delay applies now. Raising a limit or shortening the fast delay waits {wait} and alerts your guardian channels, so a stolen owner key can't lift it on the spot.</p>
         <Field label="Asset"><select className={inputCls} value={asset} onChange={(e) => setAsset(e.target.value.toLowerCase())}>
-          {assets.map((x) => <option key={x.address} value={x.address.toLowerCase()}>{x.symbol} · {x.name}</option>)}</select></Field>
+          {assets.map((x) => <option key={x.address} value={x.address.toLowerCase()}>{x.name} ({x.symbol})</option>)}</select></Field>
         <Field label="Daily limit (rolling 24 hours)" hint={<>Current: <span className="mono">{row?.limit ? `${fmt(row.limit, asset)} ${a?.symbol}` : "none"}</span>. Enter 0 to remove.</>}>
           <Input inputMode="decimal" className="mono" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value)} />
         </Field>
@@ -142,7 +142,7 @@ export function DelayPreview({ d, asset, amount }: { d: LimitsView; asset: strin
         <span>{p.fast ? "Fast delay" : "Full delay"}: unlocks after <span className="mono whitespace-nowrap">{humanDelay(p.delay)}</span></span>
         <span className="shrink-0 whitespace-nowrap"><Badge tone={p.fast ? "safe" : "neutral"}>{p.fast ? "within limit" : limit === null ? "no limit" : "above limit"}</Badge></span>
       </div>
-      {left !== null && <div className="mono-s mt-1 text-faint">{fmt(left.toString(), asset)} {sym(asset)} left in today's limit · preview, the server decides</div>}
+      {left !== null && <div className="mono-s mt-1 text-faint">{fmt(left.toString(), asset)} {sym(asset)} left in today's limit (estimate)</div>}
     </div>
   );
 }

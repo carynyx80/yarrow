@@ -136,7 +136,7 @@ export default function PayLink() {
                 </MethodOption>
               </div>
               {method === "deposit" && <p className="mt-4 rounded-[10px] border border-warn/40 p-3 text-[13px] text-warn">Paying right after depositing links the timing. It still hides the receiver's address, but anyone watching can guess this payment came from your wallet. Paying from notes you deposited earlier is more private.</p>}
-              {d && stat && <p className="mono-s mt-4 text-faint">Receiver gets {fmtUnits(BigInt(stat.amount) - BigInt(stat.minimumFee), dec)} {d.symbol} after the 0.25% fee · pool size {stat.anonymitySet}</p>}
+              {d && stat && <p className="mono-s mt-4 text-faint">Receiver gets {fmtUnits(BigInt(stat.amount) - BigInt(stat.minimumFee), dec)} {d.symbol} after the 0.25% fee. Pool size: {stat.anonymitySet}</p>}
               {err && <p className="mt-3 text-danger" role="alert">{err}</p>}
               <div className="mt-5">
                 {!d ? <Button size="lg" disabled>Choose an amount</Button>

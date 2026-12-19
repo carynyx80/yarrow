@@ -4,9 +4,9 @@ import { COMPANY_WALLET } from "./params";
 const N = brand.name;
 
 export const copy = {
-  modeBanner: `${N} runs in off-chain settlement mode: assets you send are held in the company wallet and ${N}'s ledger records who is owed what. Read Trust before depositing.`,
-  noteBearer: "A note is bearer value. Anyone who holds this string can withdraw it. Nobody, including us, can restore a lost note.",
-  pqHonest: "Post-quantum: the Safe's recovery signatures (hash-based WOTS+). Not post-quantum: the shielded proofs (Groth16 on BN254) and ordinary wallet keys (ECDSA).",
+  modeBanner: `${N} is a custodial service. Deposits are held in the company wallet, and a public ledger records what each user is owed. Please read the trust model before you deposit.`,
+  noteBearer: "A note works like cash. Anyone who holds it can withdraw it, and nobody, including us, can restore a lost note.",
+  pqHonest: "The Safe's recovery key uses hash based signatures, which are designed to resist quantum computers. Private Cash proofs and ordinary wallet keys do not have that protection.",
   docs: {
     index: {
       title: "How it works",
