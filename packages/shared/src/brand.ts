@@ -14,7 +14,7 @@ export const brand = {
     "Private cash and a delayed-withdrawal Safe with hash-based post-quantum recovery, settled on Robinhood Chain.",
   notePrefix: "yarrow",
   legacyNotePrefixes: ["cairn"] as string[],
-  socials: { x: "", telegram: "", github: "" },
+  socials: { x: "https://x.com/yarrowink", telegram: "", github: "https://github.com/carynyx80/new" },
   logo: { mark: "/brand/mark.svg", favicon: "/brand/favicon.svg" },
   fonts: { display: "Instrument Serif", ui: "Plus Jakarta Sans", mono: "JetBrains Mono" },
   defaultTheme: "dark" as "dark" | "light",

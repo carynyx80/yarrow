@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { brand } from "@pkg/shared/src/brand";
 import { Mark } from "./Mark";
 import { Button } from "./ui";
+import { SocialLinks } from "./SocialLinks";
 
 const LINKS = [
   { to: "/how-it-works", label: "How it works" },
@@ -25,6 +26,7 @@ export function PublicLayout({ title, children }: { title?: string; children: Re
             {LINKS.map((l) => <NavLink key={l.to} to={l.to} className={({ isActive }) => `rounded-[10px] px-3 py-2 text-[14px] font-medium transition ${isActive ? "text-ink" : "text-muted hover:text-ink"}`}>{l.label}</NavLink>)}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <SocialLinks className="hidden sm:flex" />
             <Link to="/app" className="hidden sm:block"><Button size="sm">Open app</Button></Link>
             <button className="flex h-11 w-11 items-center justify-center rounded-[10px] text-muted hover:text-ink md:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">{open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
@@ -34,6 +36,7 @@ export function PublicLayout({ title, children }: { title?: string; children: Re
         {open && (
           <nav className="border-t border-line px-4 py-3 md:hidden" aria-label="Site">
             {LINKS.map((l) => <Link key={l.to} to={l.to} className="block rounded-[10px] px-3 py-3 font-medium text-muted hover:text-ink">{l.label}</Link>)}
+            <SocialLinks className="mt-2 px-1" />
             <Link to="/app" className="mt-2 block"><Button className="w-full">Open app</Button></Link>
           </nav>
         )}
@@ -44,6 +47,7 @@ export function PublicLayout({ title, children }: { title?: string; children: Re
           <div>
             <div className="flex items-center gap-2.5"><Mark size={24} /><span className="display-m !text-[22px]">{brand.name}</span></div>
             <p className="mt-3 max-w-xs text-[14px] text-muted">{brand.description}</p>
+            <SocialLinks className="mt-4 -ml-2.5" />
           </div>
           <FooterCol title="Product" links={[["/app", "App"], ["/safe", "Safe"], ["/cash", "Private Cash"], ["/simulator", "Simulator"]]} />
           <FooterCol title="Learn" links={[["/how-it-works", "How it works"], ["/docs/trust", "Trust model"], ["/docs/security", "Security"], ["/docs/privacy", "Privacy"]]} />

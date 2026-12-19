@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { brand } from "@pkg/shared/src/brand";
 import { copy } from "@pkg/shared/src/copy";
 import { Mark } from "./Mark";
+import { SocialLinks } from "./SocialLinks";
 import { Icon } from "./icons";
 import { Button, Drawer, Badge } from "./ui";
 import { useWallet } from "../lib/wallet";
@@ -112,6 +113,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-bg/80 px-4 backdrop-blur-[16px] sm:px-6">
           <Link to="/" className="md:hidden"><Mark size={26} /></Link>
           <div className="min-w-0 flex-1 truncate text-[18px] font-semibold leading-[26px]">{title}</div>
+          <SocialLinks className="hidden lg:flex" />
           <button className="flex h-11 w-11 items-center justify-center rounded-[10px] text-muted hover:text-ink" onClick={cycleTheme} aria-label={`Theme: ${theme}`} title={`Theme: ${theme}`}>{theme === "light" ? Icon.sun() : theme === "dark" ? Icon.moon() : <span className="mono-s">AUTO</span>}</button>
           <button className="hidden h-11 w-11 items-center justify-center rounded-[10px] text-muted hover:text-ink sm:flex" onClick={() => { if (unlocked) { local.lock(); play("lock"); } }} aria-label={unlocked ? "Lock notes now" : "Notes locked"} title={unlocked ? "Lock notes now" : "Notes locked"}>{unlocked ? Icon.unlock() : Icon.lock()}</button>
           <WalletPill />
@@ -140,7 +142,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </motion.main>
         </AnimatePresence>
         <footer className="mx-auto hidden max-w-[1280px] px-10 pb-10 text-[13px] text-faint md:block">
-          {brand.legal.notAffiliated} · <Link to="/how-it-works" className="underline">How it works</Link> · <Link to="/docs/risk" className="underline">Risks</Link> · <Link to="/docs/terms" className="underline">Terms</Link>
+          {brand.legal.notAffiliated} · <Link to="/how-it-works" className="underline">How it works</Link> · <Link to="/docs/risk" className="underline">Risks</Link> · <Link to="/docs/terms" className="underline">Terms</Link> · <a href={brand.socials.x} target="_blank" rel="noopener noreferrer" className="underline">X</a> · <a href={brand.socials.github} target="_blank" rel="noopener noreferrer" className="underline">GitHub</a>
         </footer>
       </div>
 
