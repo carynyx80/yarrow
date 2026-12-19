@@ -10,7 +10,7 @@ self.addEventListener("push", (e) => {
   const actions = d.hasCancel ? [{ action: "cancel", title: "Cancel withdrawal" }, { action: "emergency", title: "Freeze & sweep" }] : [];
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || "",
-    icon: "/brand/mark.svg",
+    icon: "/brand/icon-512.png",
     badge: "/brand/favicon.svg",
     tag: d.url || title,
     renotify: true,

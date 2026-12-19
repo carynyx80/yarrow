@@ -1,7 +1,7 @@
 // Original illustrations for the landing and How it works pages.
 // Inline SVG so they follow the active theme (CSS variables) and stay sharp at any size.
 import type { ReactNode } from "react";
-import { STEM, BRANCH_FROM, BRANCHES, FLORETS, LEAF } from "./Mark";
+import { MARK_PATH } from "./Mark";
 
 const A = "var(--accent)", AS = "var(--accentStrong)", L = "var(--line)", LS = "var(--lineStrong)", S = "var(--surface)",
   R = "var(--raised)", BG = "var(--bg)", T = "var(--text)", M = "var(--textMuted)", F = "var(--textFaint)", SAFE = "var(--safe)", W = "var(--warn)", D = "var(--danger)", I = "var(--info)";
@@ -39,11 +39,8 @@ export function HeroArt() {
         return <line key={i} x1={280 + Math.cos(a) * r1} y1={220 + Math.sin(a) * r1} x2={280 + Math.cos(a) * r2} y2={220 + Math.sin(a) * r2} stroke={A} strokeOpacity={i % 4 === 0 ? ".6" : ".3"} />; })}
       <path d="M70 330 C160 300 220 312 280 306 C350 300 420 296 490 326 L490 360 L70 360Z" fill="url(#fadeA)" />
       <path d="M70 330 C160 300 220 312 280 306 C350 300 420 296 490 326" stroke={A} strokeOpacity=".5" />
-      <g transform="translate(280 214) scale(3) translate(-32 -34)">
-        <line x1={STEM.x} y1={STEM.top} x2={STEM.x} y2={STEM.bottom + 6} stroke={A} strokeWidth="2.6" strokeLinecap="round" />
-        {BRANCHES.map((f, i) => <line key={i} x1={BRANCH_FROM.x} y1={BRANCH_FROM.y} x2={f.x} y2={f.y} stroke={A} strokeWidth="1.6" strokeLinecap="round" strokeOpacity=".75" />)}
-        <path d={LEAF} stroke={A} strokeWidth="1.8" strokeLinecap="round" strokeOpacity=".7" />
-        {FLORETS.map((f, i) => <circle key={i} cx={f.x} cy={f.y} r={f.r} fill={A} fillOpacity={f.o} />)}
+      <g transform="translate(280 206) scale(1.9) translate(-50 -50)">
+        <path d={MARK_PATH} fill={A} fillRule="evenodd" />
       </g>
     </Frame>
   );
