@@ -9,14 +9,14 @@ import { seal, open } from "../packages/notes/src/crypto";
 
 describe("note string", () => {
   it("round trips", () => {
-    const n = newNote(4663, "0x54d6a3c2ced47946cd7659c9adc28e6239370d16", 3);
+    const n = newNote(4663, "0xd1e694a15f9d988b1e08004b4169c5485b69c153", 3);
     n.leafIndex = 42;
     const s = encodeNote(n, "yarrow");
     expect(s.startsWith("yarrownote-v1-")).toBe(true);
     expect(decodeNote(s, ["yarrow"])).toEqual(n);
   });
   it("rejects typos", () => {
-    const s = encodeNote(newNote(4663, "0x54d6a3c2ced47946cd7659c9adc28e6239370d16", 1), "yarrow");
+    const s = encodeNote(newNote(4663, "0xd1e694a15f9d988b1e08004b4169c5485b69c153", 1), "yarrow");
     const t = s.slice(0, -3) + (s.at(-3) === "a" ? "b" : "a") + s.slice(-2);
     expect(() => decodeNote(t, ["yarrow"])).toThrow();
   });

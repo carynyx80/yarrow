@@ -9,9 +9,9 @@ const vkey = JSON.parse(readFileSync("circuits/verification_key.json", "utf8"));
 describe("withdraw circuit (real Groth16)", { timeout: 120000 }, () => {
   it("proves, verifies, and rejects tampered public inputs", async () => {
     const t = new MerkleTree();
-    const notes = Array.from({ length: 5 }, () => newNote(4663, "0x54d6a3c2ced47946cd7659c9adc28e6239370d16", 3));
+    const notes = Array.from({ length: 5 }, () => newNote(4663, "0xd1e694a15f9d988b1e08004b4169c5485b69c153", 3));
     notes.forEach((n) => (n.leafIndex = t.insert(commitmentOf(n))));
-    const inp = withdrawInput(notes[2], t.path(2), "0x00000000000000000000000000000000000000aa", "0x54d6a3c2ced47946cd7659c9adc28e6239370d16", 250000n);
+    const inp = withdrawInput(notes[2], t.path(2), "0x00000000000000000000000000000000000000aa", "0xd1e694a15f9d988b1e08004b4169c5485b69c153", 250000n);
     const t0 = performance.now();
     const { proof, publicSignals } = await snarkjs.groth16.fullProve(inp, "public/zk/withdraw.wasm", "public/zk/withdraw_final.zkey");
     console.log("node proving ms", Math.round(performance.now() - t0));

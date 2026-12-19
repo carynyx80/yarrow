@@ -4,7 +4,7 @@ import { fmtUnits } from "../lib/format";
 import { denylist } from "@pkg/shared/src/denylist";
 
 type ProofData = {
-  companyWallet: string; mode: string; autoPayout: boolean; solvent: boolean;
+  companyWallet: string; legacyWallets?: string[]; mode: string; autoPayout: boolean; solvent: boolean;
   ledger: { ok: boolean; count: number; head: string };
   reserves: { symbol: string; address: string; decimals: number; held: string | null; owed: string; covered: boolean | null }[];
   pool: { denomId: number; symbol: string; label: string; deposits: number; withdrawals: number; anonymitySet: number; lastRoot: string }[];
@@ -23,7 +23,7 @@ export default function Proof() {
           <div className="grid gap-4 md:grid-cols-3">
             <Card><Eyebrow>Reserves cover ledger</Eyebrow><div className="mt-3 flex items-center gap-3"><span className="display-m">{p.data.solvent ? "Yes" : "No"}</span><Badge tone={p.data.solvent ? "safe" : "danger"}>{p.data.solvent ? "covered" : "shortfall"}</Badge></div><p className="mt-2 text-[13px] text-faint">Company wallet balance ≥ shielded notes outstanding + Safe balances + unclaimed stealth credits + unpaid payouts, per asset.</p></Card>
             <Card><Eyebrow>Ledger hash chain</Eyebrow><div className="mt-3 flex items-center gap-3"><span className="mono text-[18px]">{p.data.ledger.count}</span><span className="text-muted">entries</span><Badge tone={p.data.ledger.ok ? "safe" : "danger"}>{p.data.ledger.ok ? "intact" : "broken"}</Badge></div><div className="mt-2"><HashBlock h={p.data.ledger.head} /></div></Card>
-            <Card><Eyebrow>Company wallet</Eyebrow><div className="mt-3"><Addr a={p.data.companyWallet} /></div><p className="mt-2 text-[13px] text-faint">Payouts: {p.data.autoPayout ? "sent automatically" : "sent by the operator"}. {Object.entries(p.data.payouts).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", ") || "None yet."}</p></Card>
+            <Card><Eyebrow>Company wallet</Eyebrow><div className="mt-3"><Addr a={p.data.companyWallet} /></div>{p.data.legacyWallets?.length ? <p className="mt-2 text-[13px] text-faint">Reserves also include the earlier company wallet{p.data.legacyWallets.length > 1 ? "s" : ""} {p.data.legacyWallets.map((w: string) => <Addr key={w} a={w} />)}</p> : null}<p className="mt-2 text-[13px] text-faint">Payouts: {p.data.autoPayout ? "sent automatically" : "sent by the operator"}. {Object.entries(p.data.payouts).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", ") || "None yet."}</p></Card>
           </div>
 
           <Card>

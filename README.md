@@ -4,7 +4,7 @@ Private cash and a delayed-withdrawal Safe for Robinhood Chain (chain id 4663). 
 
 **This build runs off-chain and is custodial.** No contracts are deployed. State lives in
 an operator ledger (Postgres). Deposits are real on-chain transfers to the company wallet
-`0x54d6a3c2ced47946cd7659c9adc28e6239370d16`. The server verifies each one over RPC and
+`0xd1e694a15f9d988b1e08004b4169c5485b69c153`. The server verifies each one over RPC and
 binds it to a commitment or Safe with a 36-byte calldata tag. Payouts are sent from that
 wallet: automatically if `PAYOUT_PRIVATE_KEY` is set, and through the `/operator` console
 otherwise. Users trust the operator to keep funds and to pay out.

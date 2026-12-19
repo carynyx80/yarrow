@@ -75,7 +75,7 @@ export default {
     const wallet = svg("g", {}, all);
     const wt = svg("text", { x: 1824, y: 888, "font-family": F.mono, "font-size": 22, fill: C.muted, "text-anchor": "end", "letter-spacing": 1 }, wallet);
     const a = svg("tspan", {}, wt); a.textContent = "company wallet  ";
-    const b = svg("tspan", { fill: C.accent }, wt); b.textContent = "0x54d6…0d16";
+    const b = svg("tspan", { fill: C.accent }, wt); b.textContent = "0xd1e6…c153";
     const wlen = wt.getComputedTextLength();
     const live = svg("circle", { cx: 1824 - wlen - 22, cy: 881, r: 5, fill: C.accent }, wallet);
     const liveRing = svg("circle", { cx: 1824 - wlen - 22, cy: 881, r: 5, fill: "none", stroke: C.accent, "stroke-width": 1.5 }, wallet);

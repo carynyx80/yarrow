@@ -17,7 +17,7 @@ import { verifyChain } from "./ledger";
 import { register as registerSafeV2 } from "./routes/safe_v2";
 import { register as registerCashV2 } from "./routes/cash_v2";
 import { brand } from "../../../packages/shared/src/brand";
-import { params, COMPANY_WALLET } from "../../../packages/shared/src/params";
+import { params, COMPANY_WALLET, LEGACY_COMPANY_WALLETS } from "../../../packages/shared/src/params";
 import { assets, denominations, NATIVE } from "../../../packages/shared/src/tokens";
 import { denylist } from "../../../packages/shared/src/denylist";
 
@@ -115,7 +115,7 @@ app.get("/v1/proof", async () => {
     return { symbol: a.symbol, address: a.address, decimals: a.decimals, held: held?.toString() ?? null, owed: owed.toString(), covered: held === null ? null : held >= owed };
   });
   return json({
-    companyWallet: COMPANY_WALLET, explorer: brand.chain.explorer, mode: params.mode, autoPayout,
+    companyWallet: COMPANY_WALLET, legacyWallets: LEGACY_COMPANY_WALLETS, explorer: brand.chain.explorer, mode: params.mode, autoPayout,
     ledger: chain, reserves, solvent: reserves.every((r) => r.covered !== false),
     pool: denoms, feesByDenomination: fees.rows, payouts: Object.fromEntries(payouts.rows.map((r) => [r.status, r.n])),
     zk: { verificationKey: "/zk/verification_key.json", ceremony: "operator-run, two contributions per phase plus a public beacon (see Docs → Security)" },

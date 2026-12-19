@@ -20,7 +20,7 @@
     { "id": "s6", "file": "s6.js", "start": 43.2, "dur": 9.6, "label": "Recovery", "owner": "agent-c",
       "story": "Headline 'Freeze and sweep with your recovery key.' 24 word tiles flip in (6×4 grid, numbered, words blurred/masked). Tiles compress into rows of hash-chain squares labelled 'WOTS+ · hash-based'. A Safe card frosts over: 'FROZEN' (info blue, snowflake). Coins sweep along an arc into a 'Backup address' card. Caption 'Recovery signatures believed to resist quantum attacks.'" },
     { "id": "s7", "file": "s7.js", "start": 52.8, "dur": 7.2, "label": "Proof", "owner": "agent-c",
-      "story": "Headline 'Custodial, and open about it.' A balance scale assembles: left pan 'Held on-chain' (coins stack), right pan 'Owed' (ledger rows). The beam wobbles and settles level. Mono 'company wallet 0x54d6…0d16'. Caption 'Anyone can check the reserves, live.'" },
+      "story": "Headline 'Custodial, and open about it.' A balance scale assembles: left pan 'Held on-chain' (coins stack), right pan 'Owed' (ledger rows). The beam wobbles and settles level. Mono 'company wallet 0xd1e6…c153'. Caption 'Anyone can check the reserves, live.'" },
     { "id": "s8", "file": "s8.js", "start": 60.0, "dur": 8.4, "label": "www.yarrow.ink", "owner": "lead",
       "story": "The mark blooms again at centre, wordmark 'Yarrow', tagline, then 'www.yarrow.ink' with an underline that draws. Small footer: 'Robinhood Chain · Custodial · Unaudited' and the not-affiliated line. Fade to black." }
   ],

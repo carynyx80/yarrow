@@ -1,5 +1,5 @@
 import { createPublicClient, fallback, http, erc20Abi, parseAbiItem, decodeEventLog, type Hex } from "viem";
-import { COMPANY_WALLET, params } from "../../../packages/shared/src/params";
+import { COMPANY_WALLET, RECEIVING_WALLETS, params } from "../../../packages/shared/src/params";
 import { assets, NATIVE, assetByAddress } from "../../../packages/shared/src/tokens";
 import { bad, lc } from "./util";
 
@@ -36,9 +36,9 @@ export async function verifyTaggedTransfer(txHash: Hex, asset: string, amount: b
   if (head - receipt.blockNumber + 1n < BigInt(params.confirmations)) throw bad("TX_UNCONFIRMED", "Waiting for confirmation.");
   const input = txn.input.slice(2).toLowerCase();
   const sfx = suffix(kind, payload32);
-  const company = lc(COMPANY_WALLET);
+  const receivers = new Set(RECEIVING_WALLETS.map(lc));
   if (asset === NATIVE) {
-    if (lc(txn.to ?? "") !== company) throw bad("TX_WRONG_TARGET", "That transaction was not sent to the company wallet.");
+    if (!receivers.has(lc(txn.to ?? ""))) throw bad("TX_WRONG_TARGET", "That transaction was not sent to the company wallet.");
     if (txn.value !== amount) throw bad("TX_WRONG_AMOUNT", "That transaction sent a different amount.");
     if (input !== sfx) throw bad("TX_WRONG_TAG", "That transaction is not tagged for this action.");
     return { from: lc(txn.from), block: receipt.blockNumber };
@@ -47,7 +47,7 @@ export async function verifyTaggedTransfer(txHash: Hex, asset: string, amount: b
   if (input.length !== 8 + 64 + 64 + sfx.length || !input.startsWith(TRANSFER)) throw bad("TX_WRONG_TAG", "That transaction is not tagged for this action.");
   const to = "0x" + input.slice(8 + 24, 8 + 64);
   const value = BigInt("0x" + input.slice(8 + 64, 8 + 128));
-  if (lc(to) !== company) throw bad("TX_WRONG_TARGET", "That transfer was not sent to the company wallet.");
+  if (!receivers.has(lc(to))) throw bad("TX_WRONG_TARGET", "That transfer was not sent to the company wallet.");
   if (value !== amount) throw bad("TX_WRONG_AMOUNT", "That transfer moved a different amount.");
   if (input.slice(8 + 128) !== sfx) throw bad("TX_WRONG_TAG", "That transaction is not tagged for this action.");
   // Balance-delta guard: the token must have emitted Transfer(from, company, amount) exactly.
@@ -55,7 +55,7 @@ export async function verifyTaggedTransfer(txHash: Hex, asset: string, amount: b
     if (lc(l.address) !== lc(asset)) return false;
     try {
       const ev = decodeEventLog({ abi: [transferEvent], data: l.data, topics: l.topics });
-      return lc(ev.args.from) === lc(txn.from) && lc(ev.args.to) === company && ev.args.value === amount;
+      return lc(ev.args.from) === lc(txn.from) && lc(ev.args.to) === lc(to) && ev.args.value === amount;
     } catch { return false; }
   });
   if (!ok) throw bad("TX_NO_TRANSFER", "The token did not report a matching transfer (fee-on-transfer tokens are not accepted).");
@@ -114,11 +114,12 @@ let balCache: { at: number; data: Record<string, string> } | null = null;
 export async function companyBalances(): Promise<Record<string, string>> {
   if (balCache && Date.now() - balCache.at < 30_000) return balCache.data;
   const out: Record<string, string> = {};
+  // Reserves count every receiving wallet: the current company wallet and any earlier ones.
   await Promise.all(assets.map(async (a) => {
-    const v = a.address === NATIVE
-      ? await client.getBalance({ address: COMPANY_WALLET })
-      : await client.readContract({ address: a.address, abi: erc20Abi, functionName: "balanceOf", args: [COMPANY_WALLET] });
-    out[lc(a.address)] = v.toString();
+    const vs = await Promise.all(RECEIVING_WALLETS.map((w) => a.address === NATIVE
+      ? client.getBalance({ address: w as `0x${string}` })
+      : client.readContract({ address: a.address, abi: erc20Abi, functionName: "balanceOf", args: [w as `0x${string}`] })));
+    out[lc(a.address)] = vs.reduce((s, v) => s + (v as bigint), 0n).toString();
   }));
   balCache = { at: Date.now(), data: out };
   return out;
