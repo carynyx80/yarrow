@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -13,6 +13,7 @@ import { ToastProvider, LoadingRows } from "./components/ui";
 import { Shell } from "./components/Shell";
 import { Intro } from "./components/Intro";
 import Home from "./pages/Home";
+import Landing from "./pages/Landing";
 import NotFound from "./pages/NotFound";
 
 const SafeList = lazy(() => import("./pages/SafeList"));
@@ -30,6 +31,7 @@ const Proof = lazy(() => import("./pages/Proof"));
 const Docs = lazy(() => import("./pages/Docs"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Operator = lazy(() => import("./pages/Operator"));
+const HowItWorks = lazy(() => import("./pages/HowItWorks"));
 
 applyTheme();
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => applyTheme());
@@ -41,10 +43,11 @@ function App() {
       <ToastProvider>
         {intro && <Intro onDone={() => setIntro(false)} />}
         <BrowserRouter>
-          <Shell>
-            <Suspense fallback={<LoadingRows n={4} />}>
-              <Routes>
-                <Route path="/" element={<Home />} />
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/how-it-works" element={<Suspense fallback={null}><HowItWorks /></Suspense>} />
+            <Route element={<Shell><Suspense fallback={<LoadingRows n={4} />}><Outlet /></Suspense></Shell>}>
+                <Route path="/app" element={<Home />} />
                 <Route path="/safe" element={<SafeList />} />
                 <Route path="/safe/new" element={<SafeNew />} />
                 <Route path="/safe/:vault" element={<SafeDetail />} />
@@ -63,9 +66,8 @@ function App() {
                 <Route path="/settings" element={<Settings onReplayIntro={() => setIntro(true)} />} />
                 <Route path="/operator" element={<Operator />} />
                 <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </Shell>
+              </Route>
+          </Routes>
         </BrowserRouter>
       </ToastProvider>
     </WalletProvider>

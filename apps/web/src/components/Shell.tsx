@@ -14,7 +14,7 @@ import * as local from "../lib/vault";
 import { useApi } from "../lib/api";
 
 const NAV = [
-  { to: "/", label: "Home", icon: Icon.home, end: true },
+  { to: "/app", label: "Home", icon: Icon.home, end: true },
   { to: "/safe", label: "Safe", icon: Icon.safe },
   { to: "/cash", label: "Private Cash", icon: Icon.cash, end: true },
   { to: "/cash/receive", label: "Receive", icon: Icon.receive },
@@ -25,7 +25,7 @@ const NAV = [
 ];
 const TITLES: [RegExp, string][] = [[/^\/safe\/new/, "New Safe"], [/^\/safe\/0x[^/]+\/emergency/, "Freeze & Sweep"], [/^\/safe\/0x[^/]+\/recovery/, "Recovery"], [/^\/safe\/0x/, "Safe"], [/^\/safe/, "Safe"],
   [/^\/cash\/deposit/, "Deposit"], [/^\/cash\/send/, "Private Send"], [/^\/cash\/receive/, "Receive"], [/^\/cash\/notes/, "Notes"], [/^\/cash/, "Private Cash"],
-  [/^\/simulator/, "Simulator"], [/^\/proof/, "Proof"], [/^\/docs/, "Docs"], [/^\/settings/, "Settings"], [/^\/operator/, "Operator"], [/^\/offline-recovery/, "Offline recovery"], [/^\/$/, "Home"]];
+  [/^\/simulator/, "Simulator"], [/^\/proof/, "Proof"], [/^\/docs/, "Docs"], [/^\/settings/, "Settings"], [/^\/operator/, "Operator"], [/^\/offline-recovery/, "Offline recovery"], [/^\/app$/, "Home"]];
 
 export function useNotesLock() {
   return useSyncExternalStore(local.subscribe, local.isUnlocked, local.isUnlocked);
@@ -134,7 +134,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </motion.main>
         </AnimatePresence>
         <footer className="mx-auto hidden max-w-[1280px] px-10 pb-10 text-[13px] text-faint md:block">
-          {brand.legal.notAffiliated} · <Link to="/docs/risk" className="underline">Risks</Link> · <Link to="/docs/terms" className="underline">Terms</Link>
+          {brand.legal.notAffiliated} · <Link to="/how-it-works" className="underline">How it works</Link> · <Link to="/docs/risk" className="underline">Risks</Link> · <Link to="/docs/terms" className="underline">Terms</Link>
         </footer>
       </div>
 
